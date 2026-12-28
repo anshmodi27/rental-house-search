@@ -46,3 +46,6 @@ repo (production branch `main`), so every push to `main` deploys to
 production automatically.
 
 Pushes use a repo deploy key (Billu hourly push) via git-push.sh — no connector approval needed.
+
+## Planned (Ansh, 2026-12-29) — do later
+Group activity notifications: when someone likes/dislikes a saved home in a group, notify group members (push). Also notify on status change: visit planned / rejected / shortlisted.
