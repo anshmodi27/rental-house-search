@@ -44,9 +44,9 @@ button{font:inherit;color:inherit;line-height:1.2}
 button,a.act,summary{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
-.topscrim{position:fixed;z-index:39;top:0;left:0;right:0;height:calc(104px + env(safe-area-inset-top));pointer-events:none;background:linear-gradient(180deg,rgba(var(--bg-rgb),1) 0%,rgba(var(--bg-rgb),.98) calc(54px + env(safe-area-inset-top)),rgba(var(--bg-rgb),.82) calc(82px + env(safe-area-inset-top)),rgba(var(--bg-rgb),0) 100%)}
-/* floating glass top bar — like bottom navbar, always visible */
+/* floating glass top bar — like bottom navbar, hide on scroll down / show on scroll up */
 header{position:fixed;z-index:40;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));width:min(1152px,calc(100% - 24px));display:flex;align-items:center;gap:8px;margin:0;padding:9px 14px;border:1px solid var(--glass-line);border-radius:24px;background:var(--bar);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);box-shadow:0 14px 36px rgba(0,0,0,.30),var(--glass-hi);transition:transform .28s ease,opacity .28s ease}
+header.hide{transform:translate(-50%,calc(-100% - 26px - env(safe-area-inset-top)));opacity:0;pointer-events:none;visibility:hidden}
 h1{font-size:19px;line-height:1.1;margin:0;font-weight:780;letter-spacing:-.02em;white-space:nowrap}
 h1 .dot{color:var(--acc)}
 .upd{color:var(--faint);font-size:11.5px;margin-top:2px;line-height:1.35}
@@ -167,6 +167,16 @@ input:focus,select:focus{border-color:var(--acc)}
 .grid[data-view="list"] .card.open{flex-wrap:wrap}
 .grid[data-view="list"] .card.open .body{flex:1 1 200px}
 
+.pager{margin-top:14px;border:1px solid var(--glass-line);border-radius:16px;background:var(--glass);box-shadow:var(--glass-hi);padding:10px 12px}
+.pager-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pager-info{flex:1 1 auto;color:var(--mut);font-size:12.5px;font-weight:650;white-space:nowrap}
+.pager-per{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:12.5px;font-weight:650}
+.pager-per select{height:36px;min-height:36px;padding:0 8px;font-size:13px}
+.pager-btns{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:9px}
+.pgbtn{min-width:38px;height:38px;min-height:38px;border:1px solid var(--glass-line);background:var(--glass2);color:var(--mut);border-radius:11px;padding:0 10px;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.pgbtn.on{color:var(--acc-ink);background:var(--acc);border-color:var(--acc)}
+.pgbtn:disabled{opacity:.38;cursor:default}
+.pgell{color:var(--faint);font-size:13px;padding:0 2px}
 .empty{grid-column:1/-1;border:1px dashed var(--line2);border-radius:16px;padding:32px 18px;text-align:center;color:var(--mut);font-size:13.5px}
 details.near{margin-top:22px;border:1px solid var(--glass-line);border-radius:16px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:2px 13px;box-shadow:var(--glass-hi)}
 details.near summary{min-height:42px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:13px}
@@ -252,7 +262,6 @@ body.sheetopen{overflow:hidden}
 </style>
 </head>
 <body>
-<div class="topscrim" aria-hidden="true"></div>
 <div class="wrap">
   <header>
     <div>
@@ -291,6 +300,7 @@ body.sheetopen{overflow:hidden}
 
   <div class="statusstrip" id="statusStrip" role="status"><span class="sdot"></span><span class="stext" id="statusText">Checking for new homes…</span></div>
   <main class="grid" id="grid" data-view="grid1"></main>
+  <nav class="pager" id="pager" aria-label="Listings pages"></nav>
   <div id="near"></div>
   <footer>₹15k–20k · 1–3 BHK · family homes · last 30 days · refreshed hourly</footer>
   </section>
@@ -361,6 +371,8 @@ let myDisplayName=store.get('rent-home-display','')||'Ansh';if(myDisplayName==='
 let selectedGroupId=store.get('rent-home-selected-group','');
 const joinCodeParam=(new URLSearchParams(location.search).get('join')||'').trim().toUpperCase();
 let listings=[],nearMisses=[],bhk='all',ownerOnly=false,familyOnly=false;
+let perPage=Number(store.get('rent-home-perpage',20));if(![10,20,30,50].includes(perPage))perPage=20;
+let page=1;
 let view=store.get('rent-home-view','grid1');if(!['list','grid1','grid2'].includes(view))view='grid1';
 const sharedIds=(new URLSearchParams(location.search).get('saved')||'').split(',').filter(Boolean);
 let sharedSet=new Set(sharedIds);
@@ -372,9 +384,9 @@ function syncThemeBtn(){const t=document.documentElement.dataset.theme;$('#theme
 function toggleTheme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('rent-home-theme',t);}catch(e){}syncThemeBtn();}
 $('#themeBtn').addEventListener('click',toggleTheme);$('#themeBtn2').addEventListener('click',toggleTheme);syncThemeBtn();
 
-function goView(name){currentView=name;['homes','saved','groups','account'].forEach(v=>$('#view-'+v).classList.toggle('on',v===name));document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===name));$('#bottomNav').classList.remove('hide');window.scrollTo(0,0);render();}
+function goView(name){currentView=name;['homes','saved','groups','account'].forEach(v=>$('#view-'+v).classList.toggle('on',v===name));document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===name));$('#bottomNav').classList.remove('hide');document.querySelector('header').classList.remove('hide');window.scrollTo(0,0);render();}
 document.querySelectorAll('#bottomNav button').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.nav)));
-(function(){let lastY=window.scrollY,upAcc=0,ticking=false;window.addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const y=Math.max(0,window.scrollY),nav=$('#bottomNav'),d=y-lastY;if(y<=10){nav.classList.remove('hide');upAcc=0;}else if(d>6&&y>140){nav.classList.add('hide');upAcc=0;}else if(d<-2){upAcc+=-d;if(upAcc>24)nav.classList.remove('hide');}lastY=y;ticking=false;});},{passive:true});})();
+(function(){let lastY=window.scrollY,upAcc=0,ticking=false;window.addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const y=Math.max(0,window.scrollY),bars=[$('#bottomNav'),document.querySelector('header')],d=y-lastY;if(y<=10){bars.forEach(b=>b.classList.remove('hide'));upAcc=0;}else if(d>6&&y>140){bars.forEach(b=>b.classList.add('hide'));upAcc=0;}else if(d<-2){upAcc+=-d;if(upAcc>24)bars.forEach(b=>b.classList.remove('hide'));}lastY=y;ticking=false;});},{passive:true});})();
 
 function lid(l){const s=String(l.source_url||l.title||'');let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36);}
 function dist(l){const k=Object.keys(l).find(x=>x.startsWith('distance'));return k?l[k]:null;}
@@ -410,12 +422,34 @@ function card(l,ctxGid){
 function filtered(){const q=$('#q').value.trim().toLowerCase(),area=$('#area').value,sort=$('#sort').value;let rows=listings.filter(l=>(bhk==='all'||l.bhk===bhk)&&(!area||l.area===area)&&(!ownerOnly||isOwner(l))&&(!familyOnly||l.family_allowed===true)&&(!q||[l.society_locality,l.title,l.area,l.address_text].filter(Boolean).join(' ').toLowerCase().includes(q)));rows.sort((a,b)=>sort==='newest'?new Date(b.posted_at_iso||0)-new Date(a.posted_at_iso||0):sort==='distance'?(dist(a)??99)-(dist(b)??99):(a.rent_inr??1e9)-(b.rent_inr??1e9));return rows;}
 function isFiltered(){return bhk!=='all'||$('#q').value.trim()||$('#area').value||ownerOnly||familyOnly;}
 function totalSaved(){const s=new Set();savedByGroup.forEach(m=>m.forEach((_,k)=>s.add(k)));return s.size;}
+function pageNumbers(total){if(total<=7)return Array.from({length:total},(_,i)=>i+1);const keep=new Set([1,2,total-1,total,page-1,page,page+1]);const nums=[...keep].filter(n=>n>=1&&n<=total).sort((a,b)=>a-b);const out=[];let prev=0;nums.forEach(n=>{if(prev&&n-prev>1)out.push('…');out.push(n);prev=n;});return out;}
+function renderPager(total){
+  const el=$('#pager');if(!el)return;
+  const pages=Math.max(1,Math.ceil(total/perPage));
+  const from=total?(page-1)*perPage+1:0,to=Math.min(total,page*perPage);
+  el.innerHTML='<div class="pager-top"><span class="pager-info">Showing '+from+'–'+to+' of '+total+'</span>'
+    +'<label class="pager-per">Per page <select id="perPage" aria-label="Homes per page">'
+    +[10,20,30,50].map(n=>'<option value="'+n+'"'+(n===perPage?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'
+    +'<div class="pager-btns"><button type="button" class="pgbtn" data-page="prev"'+(page<=1?' disabled':'')+'>‹ Prev</button>'
+    +pageNumbers(pages).map(n=>n==='…'?'<span class="pgell">…</span>':'<button type="button" class="pgbtn'+(n===page?' on':'')+'" data-page="'+n+'"'+(n===page?' aria-current="page"':'')+'>'+n+'</button>').join('')
+    +'<button type="button" class="pgbtn" data-page="next"'+(page>=pages?' disabled':'')+'>Next ›</button></div>';
+  const sel=$('#perPage');if(sel)sel.addEventListener('change',()=>{perPage=Number(sel.value);store.set('rent-home-perpage',perPage);page=1;render();scrollToListings();});
+  el.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
+    const v=b.dataset.page;const pages2=Math.max(1,Math.ceil(total/perPage));
+    page=v==='prev'?Math.max(1,page-1):v==='next'?Math.min(pages2,page+1):Number(v);
+    render();scrollToListings();
+  }));
+}
+function scrollToListings(){const g=$('#grid');if(!g)return;const y=g.getBoundingClientRect().top+window.scrollY-96;window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}
 function render(){
   const rows=filtered();const rc=$('#rcount');if(rc)rc.textContent=isFiltered()?rows.length+' shown':'';
+  const pages=Math.max(1,Math.ceil(rows.length/perPage));if(page>pages)page=pages;if(page<1)page=1;
+  const pageRows=rows.slice((page-1)*perPage,page*perPage);
   $('#grid').dataset.view=view;$('#savedGrid').dataset.view=view;
   document.querySelectorAll('.viewtgl button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
   $('#savedN').textContent=totalSaved()||'';
-  $('#grid').innerHTML=rows.length?rows.map(l=>card(l,null)).join(''):'<div class="empty">No homes match these filters.<br>Try clearing search or filters.</div>';
+  $('#grid').innerHTML=pageRows.length?pageRows.map(l=>card(l,null)).join(''):'<div class="empty">No homes match these filters.<br>Try clearing search or filters.</div>';
+  renderPager(rows.length);
   renderSaved();bindCards();
 }
 function renderSaved(){
@@ -450,13 +484,13 @@ function bindCards(){
   document.querySelectorAll('[data-share]').forEach(btn=>btn.onclick=()=>shareUrl(location.origin+location.pathname+'?saved='+btn.dataset.share,'Rent home find — saved home'));
 }
 async function shareUrl(url,text){if(navigator.share){try{await navigator.share({title:'Rent home find',text,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(url);toast('Link copied');}catch(e){openSheet('<h3>Copy link</h3><input class="sheetinput" readonly value="'+esc(url)+'" onclick="this.select()"><div class="sheetbtns"><button type="button" class="abtn" data-close>Close</button></div>');}}
-function pills(){const counts={all:listings.length,1:0,2:0,3:0};listings.forEach(l=>counts[l.bhk]=(counts[l.bhk]||0)+1);$('#pills').innerHTML=[['all','All'],[1,'1 BHK'],[2,'2 BHK'],[3,'3 BHK']].map(([v,label])=>'<button type="button" class="chipbtn'+(bhk===v?' on':'')+'" data-bhk="'+v+'">'+label+' <span class="c">'+counts[v]+'</span></button>').join('');document.querySelectorAll('#pills .chipbtn').forEach(p=>p.onclick=()=>{bhk=p.dataset.bhk==='all'?'all':Number(p.dataset.bhk);pills();render();});}
+function pills(){const counts={all:listings.length,1:0,2:0,3:0};listings.forEach(l=>counts[l.bhk]=(counts[l.bhk]||0)+1);$('#pills').innerHTML=[['all','All'],[1,'1 BHK'],[2,'2 BHK'],[3,'3 BHK']].map(([v,label])=>'<button type="button" class="chipbtn'+(bhk===v?' on':'')+'" data-bhk="'+v+'">'+label+' <span class="c">'+counts[v]+'</span></button>').join('');document.querySelectorAll('#pills .chipbtn').forEach(p=>p.onclick=()=>{bhk=p.dataset.bhk==='all'?'all':Number(p.dataset.bhk);page=1;pills();render();});}
 document.querySelectorAll('.viewtgl button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;store.set('rent-home-view',view);render();}));
-function bindToggle(id,get,set){$(id).addEventListener('click',()=>{set(!get());$(id).setAttribute('aria-pressed',get());render();});}
+function bindToggle(id,get,set){$(id).addEventListener('click',()=>{set(!get());$(id).setAttribute('aria-pressed',get());page=1;render();});}
 bindToggle('#ownerOnly',()=>ownerOnly,v=>ownerOnly=v);bindToggle('#familyOnly',()=>familyOnly,v=>familyOnly=v);
 $('#exitSaved').addEventListener('click',()=>{sharedSet=new Set();history.replaceState(null,'',location.pathname);goView('homes');});
 $('#shareSaved').addEventListener('click',()=>{const g=selectedGroup();const ids=sharedSet.size?[...sharedSet]:(g&&savedByGroup.get(g.id)?[...savedByGroup.get(g.id).keys()]:[]);if(!ids.length){toast('Save a home first ☆');return;}shareUrl(location.origin+location.pathname+'?saved='+ids.join(','),'Rent home find — '+(g?g.name+' · ':'')+ids.length+' saved homes');});
-['q','area','sort'].forEach(id=>$('#'+id).addEventListener('input',render));
+['q','area','sort'].forEach(id=>$('#'+id).addEventListener('input',()=>{page=1;render();}));
 
 /* ---- glass bottom sheets ---- */
 function openSheet(html){$('#sheetBox').innerHTML='<div class="grab"></div>'+html;$('#sheetWrap').classList.add('show');document.body.classList.add('sheetopen');$('#sheetBox').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet);const f=$('#sheetBox input');if(f)setTimeout(()=>f.focus(),60);}
