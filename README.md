@@ -32,3 +32,7 @@ Repo: https://github.com/anshmodi27/rental-house-search
 Refreshed hourly by Muse research. Standing rule: after every refinement,
 the live Vercel site and the GitHub repo are updated too — replace
 `data.json` (and `index.html` when the design changes), redeploy and push.
+
+Auto-deploy connected 2026-12-28: the Vercel project is git-linked to this
+repo (production branch `main`), so every push to `main` deploys to
+production automatically.
