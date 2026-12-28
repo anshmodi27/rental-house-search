@@ -44,3 +44,5 @@ the live Vercel site and the GitHub repo are updated too — replace
 Auto-deploy connected 2026-12-28: the Vercel project is git-linked to this
 repo (production branch `main`), so every push to `main` deploys to
 production automatically.
+
+Pushes use a repo deploy key (Billu hourly push) via git-push.sh — no connector approval needed.
