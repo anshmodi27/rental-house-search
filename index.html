@@ -156,6 +156,18 @@ details.near summary{min-height:42px;display:flex;align-items:center;cursor:poin
 .abtn{min-height:36px;border:1px solid var(--line);background:var(--card);color:var(--acc);border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
 .abtn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .syncst{color:var(--grn);font-weight:700}
+.hhbar{display:none;flex-wrap:wrap;align-items:center;gap:6px;padding:0 0 9px;font-size:12px;color:var(--mut)}
+.hhbar.show{display:flex}
+.hhbar .hhinfo{flex:1 1 160px;overflow-wrap:anywhere}
+.hhbar .hhinfo b{color:var(--ink)}
+.hhbar code{background:var(--acc-soft);color:var(--acc);border-radius:6px;padding:1px 6px;font-weight:750}
+.voterow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vbtn{min-height:32px;border:1px solid var(--line);background:var(--chip);color:var(--mut);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;line-height:1.2;white-space:nowrap}
+.vbtn.on{border-color:var(--acc);color:var(--acc);background:var(--acc-soft)}
+.byline{font-size:11.5px;color:var(--mut)}
+.byline b{color:var(--acc)}
+.statusrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.statusrow select{min-height:34px;flex:1}
 footer{color:var(--faint);font-size:11.5px;margin-top:22px;text-align:center}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:rgba(5,10,16,.92);color:#fff;border:1px solid rgba(255,255,255,.25);padding:9px 15px;border-radius:999px;font-size:13px;font-weight:650;opacity:0;pointer-events:none;transition:.22s;z-index:50;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -178,6 +190,8 @@ footer{color:var(--faint);font-size:11.5px;margin-top:22px;text-align:center}
     <button class="abtn primary" id="authBtn" type="button">Sign in</button>
     <button class="abtn" id="signOutBtn" type="button" hidden>Sign out</button>
   </div>
+
+  <div class="hhbar" id="hhbar"></div>
 
   <div class="bar">
     <div class="row">
@@ -223,6 +237,9 @@ const SUPABASE_URL='https://fyaqzekbnnknqzxupgsd.supabase.co';
 const SUPABASE_KEY='sb_publishable_ONSA8Cv2vp0-E_BZIX6pig_ZRstyg_k';
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let sbUser=null,sbSynced=false,sbMergingFor=null;
+let household=null,hhMembers=[],myDisplayName='';try{myDisplayName=JSON.parse(localStorage.getItem('rent-home-display')||'""');}catch(e){}
+let sharedSaved=new Map(),sharedVotes=new Map(),hhLoading=false,joinPrompted=false;
+const joinCodeParam=(new URLSearchParams(location.search).get('join')||'').trim().toUpperCase();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>n==null?'Not stated':'₹'+Number(n).toLocaleString('en-IN');
@@ -262,7 +279,11 @@ function card(l){
   ].join('');
   const media='<div class="ph"><div><b>'+l.bhk+' BHK</b><span>'+esc(l.area||'')+'</span></div></div>'
     +(l.photo_url?'<img src="'+esc(l.photo_url)+'" alt="" loading="lazy" onerror="this.remove()">':'');
-  const on=saved.has(id);
+  const on=household?sharedSaved.has(id):saved.has(id);
+  const srow=household?sharedSaved.get(id):null;
+  const vlist=household?(sharedVotes.get(id)||[]):[];
+  const loves=vlist.filter(v=>v.vote===1).length,downs=vlist.filter(v=>v.vote===-1).length;
+  const myVote=sbUser?(vlist.find(v=>v.user_id===sbUser.id)||{}).vote:0;
   return '<article class="card" data-id="'+id+'">'
     +'<div class="media">'+media+(badges?'<div class="badges">'+badges+'</div>':'')
     +'<button type="button" class="star'+(on?' on':'')+'" data-save="'+id+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove from saved':'Save home')+'" title="Save"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" stroke-linejoin="round"/></svg></button>'
@@ -271,6 +292,9 @@ function card(l){
     +'<div class="rentrow"><div class="rent mono">'+inr(l.rent_inr)+'<small>/mo</small></div></div>'
     +'<div class="title">'+esc(title(l))+'</div>'
     +'<div class="chips">'+chips+'</div>'
+    +(srow?'<div class="byline">★ by <b>'+esc(srow.added_by_name||'Partner')+'</b>'+(srow.note?' · '+esc(srow.note):'')+'</div>'
+      +'<div class="voterow"><button type="button" class="vbtn'+(myVote===1?' on':'')+'" data-vote="1" data-vid="'+id+'" aria-pressed="'+(myVote===1)+'">❤️ '+loves+'</button>'
+      +'<button type="button" class="vbtn'+(myVote===-1?' on':'')+'" data-vote="-1" data-vid="'+id+'" aria-pressed="'+(myVote===-1)+'">👎 '+downs+'</button></div>':'')
     +'<button class="more" type="button" aria-expanded="false">Costs &amp; contact ▾</button>'
     +'<div class="details"><dl class="kv">'
     +'<dt>Rent</dt><dd class="mono">'+inr(l.rent_inr)+'/mo</dd>'
@@ -285,6 +309,9 @@ function card(l){
     +'</dl>'
     +(l.address_text?'<div class="note">📍 '+esc(l.address_text)+'</div>':'')
     +(l.upfront_note?'<div class="note">'+esc(l.upfront_note)+'</div>':'')
+    +(srow?'<label class="statusrow">Status <select data-status="'+id+'" aria-label="Shared status">'
+      +[['shortlisted','Shortlisted'],['visit','Visit planned'],['rejected','Rejected']].map(([v,t])=>'<option value="'+v+'"'+((srow.status||'shortlisted')===v?' selected':'')+'>'+t+'</option>').join('')
+      +'</select></label>':'')
     +'<div class="actions">'
     +(phone?'<a class="act primary" href="tel:+91'+phone+'">Call</a>':'')
     +(l.source_url?'<a class="act'+(phone?'':' primary')+'" href="'+esc(l.source_url)+'" target="_blank" rel="noopener">Source</a>':'')
@@ -293,14 +320,14 @@ function card(l){
     +'</div></div></div></article>';
 }
 
-function activeSavedSet(){return sharedSet.size?sharedSet:saved;}
+function activeSavedSet(){return sharedSet.size?sharedSet:(household?new Set(sharedSaved.keys()):saved);}
 function syncSavedUI(){
-  $('#savedN').textContent=saved.size;
+  $('#savedN').textContent=household?sharedSaved.size:saved.size;
   $('#savedBtn').classList.toggle('on',savedMode);
   $('#savedBtn').setAttribute('aria-pressed',savedMode);
   $('#savedbar').classList.toggle('show',savedMode);
-  if(savedMode)$('#savedLabel').textContent=sharedSet.size?'★ Shared saved homes':'★ Your saved homes';
-  const ss=$('#syncStatus');if(ss)ss.textContent=sbUser?(sbSynced?'Cloud synced ✓':'Syncing…'):'Sign in to sync';
+  if(savedMode)$('#savedLabel').textContent=sharedSet.size?'★ Shared saved homes':(household?'★ '+household.name+' — shared':'★ Your saved homes');
+  const ss=$('#syncStatus');if(ss)ss.textContent=household?'Shared ✓':(sbUser?(sbSynced?'Cloud synced ✓':'Syncing…'):'Sign in to sync');
 }
 function filtered(){
   const q=$('#q').value.trim().toLowerCase(),area=$('#area').value,sort=$('#sort').value;
@@ -326,14 +353,27 @@ function render(){
   document.querySelectorAll('.viewtgl button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
   syncSavedUI();
   $('#grid').innerHTML=rows.length?rows.map(card).join('')
-    :savedMode?'<div class="empty">No saved homes yet.<br>Tap ☆ on any home to save it here.</div>'
+    :savedMode?'<div class="empty">No saved homes yet.<br>Tap ☆ on any home to save it '+(household?'to your shared list':'here')+'.</div>'
     :'<div class="empty">No homes match these filters.<br>Try clearing search or filters.</div>';
   document.querySelectorAll('.more').forEach(btn=>btn.addEventListener('click',()=>{
     const c=btn.closest('.card'),open=c.classList.toggle('open');
     btn.setAttribute('aria-expanded',open);btn.innerHTML=open?'Hide details ▴':'Costs &amp; contact ▾';
   }));
   document.querySelectorAll('[data-save]').forEach(btn=>btn.addEventListener('click',async()=>{
-    const id=btn.dataset.save,adding=!saved.has(id);
+    const id=btn.dataset.save;
+    if(household&&sb&&sbUser){
+      const adding=!sharedSaved.has(id);
+      if(adding)sharedSaved.set(id,{household_id:household.id,listing_id:id,added_by:sbUser.id,added_by_name:myDisplayName||defaultDisplay(),status:'shortlisted'});
+      else sharedSaved.delete(id);
+      toast(adding?'★ Added to shared list':'Removed from shared list');render();
+      try{
+        const r=adding?await sb.from('shared_saved').upsert({household_id:household.id,listing_id:id,added_by:sbUser.id,added_by_name:myDisplayName||defaultDisplay()},{onConflict:'household_id,listing_id',ignoreDuplicates:true})
+                      :await sb.from('shared_saved').delete().eq('household_id',household.id).eq('listing_id',id);
+        if(r.error)throw r.error;await loadSharedData();render();
+      }catch(e){toast('Shared sync failed');loadSharedData().then(render);}
+      return;
+    }
+    const adding=!saved.has(id);
     if(adding){saved.add(id);toast('★ Saved');}else{saved.delete(id);toast('Removed from saved');}
     store.set('rent-home-saved',[...saved]);render();
     if(sb&&sbUser){
@@ -344,6 +384,22 @@ function render(){
       }catch(e){sbSynced=false;toast('Saved on this device — cloud sync failed');}
       syncSavedUI();
     }
+  }));
+  document.querySelectorAll('[data-vote]').forEach(btn=>btn.addEventListener('click',async()=>{
+    if(!sb||!sbUser||!household)return;
+    const id=btn.dataset.vid,vote=Number(btn.dataset.vote);
+    const cur=(sharedVotes.get(id)||[]).find(v=>v.user_id===sbUser.id);
+    try{
+      if(cur&&cur.vote===vote){const r=await sb.from('shared_votes').delete().eq('household_id',household.id).eq('listing_id',id).eq('user_id',sbUser.id);if(r.error)throw r.error;}
+      else{const r=await sb.from('shared_votes').upsert({household_id:household.id,listing_id:id,user_id:sbUser.id,vote},{onConflict:'household_id,listing_id,user_id'});if(r.error)throw r.error;}
+      await loadSharedData();render();
+    }catch(e){toast('Vote failed — try again');}
+  }));
+  document.querySelectorAll('[data-status]').forEach(sel=>sel.addEventListener('change',async()=>{
+    if(!sb||!household)return;const id=sel.dataset.status;
+    const row=sharedSaved.get(id);if(row)row.status=sel.value;
+    try{const r=await sb.from('shared_saved').update({status:sel.value}).eq('household_id',household.id).eq('listing_id',id);if(r.error)throw r.error;toast('Status updated');}
+    catch(e){toast('Status update failed');loadSharedData().then(render);}
   }));
   document.querySelectorAll('[data-share]').forEach(btn=>btn.addEventListener('click',()=>{
     shareUrl(location.origin+location.pathname+'?saved='+btn.dataset.share,'Rent home find — saved home');
@@ -381,8 +437,115 @@ function syncAuthUI(){
   const who=$('#authWho'),btn=$('#authBtn'),out=$('#signOutBtn'),email=$('#authEmail');
   if(sbUser){who.textContent='☁ '+(sbUser.email||'Signed in');btn.hidden=true;email.hidden=true;out.hidden=false;}
   else{who.textContent='Sign in to sync saved homes across devices';btn.hidden=false;out.hidden=true;}
-  syncSavedUI();
+  syncSavedUI();renderHouseholdBar();
 }
+
+/* ---- Shared household list ---- */
+function defaultDisplay(){
+  if(myDisplayName)return myDisplayName;
+  const e=(sbUser&&sbUser.email)||'';
+  return /^ansh/i.test(e)?'Ansh':(e.split('@')[0]||'Me');
+}
+function askDisplay(){
+  const n=prompt('Your name (shown as “by …”)',defaultDisplay());
+  if(n===null)return null;
+  myDisplayName=n.trim()||defaultDisplay();store.set('rent-home-display',myDisplayName);return myDisplayName;
+}
+function renderHouseholdBar(){
+  const bar=$('#hhbar');if(!bar)return;
+  if(!sbUser){
+    if(joinCodeParam){bar.className='hhbar show';bar.innerHTML='<span class="hhinfo">👫 You were invited to a shared list (<code>'+esc(joinCodeParam)+'</code>). Sign in above, then join.</span>';}
+    else{bar.className='hhbar';bar.innerHTML='';}
+    return;
+  }
+  bar.className='hhbar show';
+  if(!household){
+    bar.innerHTML='<span class="hhinfo">👫 <b>Shared list</b> — save homes together with your fiancée</span>'
+      +'<button type="button" class="abtn primary" id="hhCreate">Create shared list</button>'
+      +'<button type="button" class="abtn" id="hhJoin">Join with code</button>';
+    $('#hhCreate').addEventListener('click',createHousehold);
+    $('#hhJoin').addEventListener('click',()=>joinHousehold());
+    return;
+  }
+  const names=hhMembers.map(m=>m.display_name).filter(Boolean).join(', ');
+  bar.innerHTML='<span class="hhinfo">👫 <b>'+esc(household.name)+'</b> · '+hhMembers.length+' member'+(hhMembers.length===1?'':'s')
+    +(names?' ('+esc(names)+')':'')+' · code <code>'+esc(household.join_code)+'</code></span>'
+    +'<button type="button" class="abtn primary" id="hhInvite">Copy invite</button>';
+  $('#hhInvite').addEventListener('click',()=>shareUrl(location.origin+location.pathname+'?join='+household.join_code,'Join our shared Rent home find list — code '+household.join_code));
+}
+async function loadSharedData(){
+  if(!sb||!household)return;
+  const [sv,vt,mem]=await Promise.all([
+    sb.from('shared_saved').select('*').eq('household_id',household.id),
+    sb.from('shared_votes').select('*').eq('household_id',household.id),
+    sb.from('household_members').select('user_id,display_name').eq('household_id',household.id)
+  ]);
+  if(sv.error)throw sv.error;if(vt.error)throw vt.error;
+  sharedSaved=new Map((sv.data||[]).map(r=>[r.listing_id,r]));
+  sharedVotes=new Map();
+  (vt.data||[]).forEach(r=>{if(!sharedVotes.has(r.listing_id))sharedVotes.set(r.listing_id,[]);sharedVotes.get(r.listing_id).push(r);});
+  if(!mem.error)hhMembers=mem.data||[];
+  const me=hhMembers.find(m=>sbUser&&m.user_id===sbUser.id);
+  if(me&&me.display_name){myDisplayName=me.display_name;store.set('rent-home-display',myDisplayName);}
+}
+async function mergePersonalIntoShared(){
+  if(!sb||!sbUser||!household||!saved.size)return;
+  const rows=[...saved].map(id=>({household_id:household.id,listing_id:id,added_by:sbUser.id,added_by_name:myDisplayName||defaultDisplay()}));
+  const r=await sb.from('shared_saved').upsert(rows,{onConflict:'household_id,listing_id',ignoreDuplicates:true});
+  if(r.error)throw r.error;
+}
+async function loadHousehold(preferId){
+  if(!sb||!sbUser||hhLoading)return;hhLoading=true;
+  try{
+    const mem=await sb.from('household_members').select('household_id,display_name,households(id,name,join_code)').eq('user_id',sbUser.id);
+    if(mem.error)throw mem.error;
+    const rows=mem.data||[];
+    const want=preferId||store.get('rent-home-household','');
+    const row=rows.find(r=>r.household_id===want)||rows[0];
+    if(row&&row.households){
+      household=row.households;store.set('rent-home-household',household.id);
+      if(row.display_name){myDisplayName=row.display_name;store.set('rent-home-display',myDisplayName);}
+      await loadSharedData();
+    }else{household=null;hhMembers=[];sharedSaved=new Map();sharedVotes=new Map();}
+  }catch(e){/* household tables may not be ready yet; personal saved still works */}
+  hhLoading=false;renderHouseholdBar();render();
+  if(joinCodeParam&&sbUser&&!joinPrompted&&(!household||household.join_code!==joinCodeParam)){
+    joinPrompted=true;setTimeout(()=>joinHousehold(joinCodeParam),350);
+  }
+}
+async function afterHouseholdJoined(row){
+  household={id:row.id,name:row.name,join_code:row.join_code};
+  store.set('rent-home-household',household.id);
+  try{await mergePersonalIntoShared();await loadSharedData();}catch(e){}
+  renderHouseholdBar();savedMode=true;render();
+  toast('👫 Shared list ready — code '+household.join_code);
+}
+async function createHousehold(){
+  if(!sb||!sbUser)return;
+  const display=askDisplay();if(display===null)return;
+  const name=prompt('Shared list name','Our homes');if(name===null)return;
+  try{
+    const r=await sb.rpc('create_household',{p_name:name.trim()||'Our homes',p_display:display});
+    if(r.error)throw r.error;
+    await afterHouseholdJoined(Array.isArray(r.data)?r.data[0]:r.data);
+  }catch(e){toast('Could not create shared list: '+(e.message||e));}
+}
+async function joinHousehold(codeArg){
+  if(!sb||!sbUser){toast('Sign in first, then join');return;}
+  const code=codeArg||prompt('Enter join code','');
+  if(!code)return;
+  const display=askDisplay();if(display===null)return;
+  try{
+    const r=await sb.rpc('join_household',{p_code:String(code).trim().toUpperCase(),p_display:display});
+    if(r.error)throw r.error;
+    history.replaceState(null,'',location.pathname);
+    await afterHouseholdJoined(Array.isArray(r.data)?r.data[0]:r.data);
+  }catch(e){toast('Could not join: '+(e.message||e));}
+}
+setInterval(()=>{if(household&&document.visibilityState==='visible')loadSharedData().then(()=>{renderHouseholdBar();render();}).catch(()=>{});},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&household)loadSharedData().then(()=>{renderHouseholdBar();render();}).catch(()=>{});});
+window.addEventListener('focus',()=>{if(household)loadSharedData().then(()=>{renderHouseholdBar();render();}).catch(()=>{});});
+
 async function cloudMergeAndLoad(){
   if(!sb||!sbUser||sbMergingFor===sbUser.id)return;
   sbMergingFor=sbUser.id;sbSynced=false;syncAuthUI();
@@ -398,7 +561,7 @@ async function cloudMergeAndLoad(){
     store.set('rent-home-saved',[...saved]);
     sbSynced=true;toast('Cloud synced ✓');
   }catch(e){sbSynced=false;sbMergingFor=null;toast('Cloud sync failed — using this device');}
-  syncAuthUI();render();
+  syncAuthUI();render();loadHousehold();
 }
 $('#authBtn').addEventListener('click',async()=>{
   const email=$('#authEmail');
@@ -407,20 +570,20 @@ $('#authBtn').addEventListener('click',async()=>{
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)){toast('Enter a valid email');email.focus();return;}
   if(!sb){toast('Sync unavailable offline');return;}
   $('#authBtn').disabled=true;$('#authBtn').textContent='Sending…';
-  const {error}=await sb.auth.signInWithOtp({email:addr,options:{emailRedirectTo:location.origin+location.pathname}});
+  const {error}=await sb.auth.signInWithOtp({email:addr,options:{emailRedirectTo:location.origin+location.pathname+(joinCodeParam?'?join='+joinCodeParam:'')}});
   $('#authBtn').disabled=false;$('#authBtn').textContent='Send magic link';
   toast(error?('Could not send link: '+error.message):'Magic link sent — check your email ✉');
 });
 $('#authEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('#authBtn').click();});
 $('#signOutBtn').addEventListener('click',async()=>{
   if(sb)await sb.auth.signOut();
-  sbUser=null;sbSynced=false;sbMergingFor=null;syncAuthUI();toast('Signed out — saved stays on this device');
+  sbUser=null;sbSynced=false;sbMergingFor=null;household=null;hhMembers=[];sharedSaved=new Map();sharedVotes=new Map();syncAuthUI();render();toast('Signed out — saved stays on this device');
 });
 if(sb){
   sb.auth.getSession().then(({data})=>{sbUser=data&&data.session?data.session.user:null;syncAuthUI();if(sbUser)cloudMergeAndLoad();});
   sb.auth.onAuthStateChange((_e,session)=>{
     const u=session?session.user:null;
-    if((u&&u.id)!==(sbUser&&sbUser.id)){sbUser=u;if(!u){sbSynced=false;sbMergingFor=null;}}
+    if((u&&u.id)!==(sbUser&&sbUser.id)){sbUser=u;if(!u){sbSynced=false;sbMergingFor=null;household=null;hhMembers=[];sharedSaved=new Map();sharedVotes=new Map();}}
     syncAuthUI();if(sbUser)cloudMergeAndLoad();
   });
 }else{syncAuthUI();}
