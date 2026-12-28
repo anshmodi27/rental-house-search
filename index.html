@@ -173,6 +173,10 @@ input:focus,select:focus{border-color:var(--acc)}
 .pager-per{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:12.5px;font-weight:650}
 .pager-per select{height:36px;min-height:36px;padding:0 8px;font-size:13px}
 .pager-btns{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:9px}
+.pager-topbar{margin-top:10px;padding:8px 12px}
+.pager-topbar .pager-top{flex-wrap:nowrap}
+.pager-topbar .pager-per select{height:34px;min-height:34px}
+@media(max-width:520px){.pager-topbar .pager-info,.pager-topbar .pager-per{font-size:12px}}
 .pgbtn{min-width:38px;height:38px;min-height:38px;border:1px solid var(--glass-line);background:var(--glass2);color:var(--mut);border-radius:11px;padding:0 10px;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .pgbtn.on{color:var(--acc-ink);background:var(--acc);border-color:var(--acc)}
 .pgbtn:disabled{opacity:.38;cursor:default}
@@ -299,6 +303,7 @@ body.sheetopen{overflow:hidden}
   </div>
 
   <div class="statusstrip" id="statusStrip" role="status"><span class="sdot"></span><span class="stext" id="statusText">Checking for new homes…</span></div>
+  <nav class="pager pager-topbar" id="pagerTop" aria-label="Listings per page"></nav>
   <main class="grid" id="grid" data-view="grid1"></main>
   <nav class="pager" id="pager" aria-label="Listings pages"></nav>
   <div id="near"></div>
@@ -424,17 +429,23 @@ function isFiltered(){return bhk!=='all'||$('#q').value.trim()||$('#area').value
 function totalSaved(){const s=new Set();savedByGroup.forEach(m=>m.forEach((_,k)=>s.add(k)));return s.size;}
 function pageNumbers(total){if(total<=7)return Array.from({length:total},(_,i)=>i+1);const keep=new Set([1,2,total-1,total,page-1,page,page+1]);const nums=[...keep].filter(n=>n>=1&&n<=total).sort((a,b)=>a-b);const out=[];let prev=0;nums.forEach(n=>{if(prev&&n-prev>1)out.push('…');out.push(n);prev=n;});return out;}
 function renderPager(total){
-  const el=$('#pager');if(!el)return;
   const pages=Math.max(1,Math.ceil(total/perPage));
   const from=total?(page-1)*perPage+1:0,to=Math.min(total,page*perPage);
-  el.innerHTML='<div class="pager-top"><span class="pager-info">Showing '+from+'–'+to+' of '+total+'</span>'
-    +'<label class="pager-per">Per page <select id="perPage" aria-label="Homes per page">'
-    +[10,20,30,50].map(n=>'<option value="'+n+'"'+(n===perPage?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'
-    +'<div class="pager-btns"><button type="button" class="pgbtn" data-page="prev"'+(page<=1?' disabled':'')+'>‹ Prev</button>'
+  const info='<span class="pager-info">Showing '+from+'–'+to+' of '+total+'</span>';
+  const perSel='<label class="pager-per">Per page <select class="perPageSel" aria-label="Homes per page">'
+    +[10,20,30,50].map(n=>'<option value="'+n+'"'+(n===perPage?' selected':'')+'>'+n+'</option>').join('')+'</select></label>';
+  const btns='<div class="pager-btns"><button type="button" class="pgbtn" data-page="prev"'+(page<=1?' disabled':'')+'>‹ Prev</button>'
     +pageNumbers(pages).map(n=>n==='…'?'<span class="pgell">…</span>':'<button type="button" class="pgbtn'+(n===page?' on':'')+'" data-page="'+n+'"'+(n===page?' aria-current="page"':'')+'>'+n+'</button>').join('')
     +'<button type="button" class="pgbtn" data-page="next"'+(page>=pages?' disabled':'')+'>Next ›</button></div>';
-  const sel=$('#perPage');if(sel)sel.addEventListener('change',()=>{perPage=Number(sel.value);store.set('rent-home-perpage',perPage);page=1;render();scrollToListings();});
-  el.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
+  const top=$('#pagerTop'),el=$('#pager');
+  if(top)top.innerHTML='<div class="pager-top">'+info+perSel+'</div>';
+  if(el)el.innerHTML='<div class="pager-top">'+info+perSel+'</div>'+btns;
+  document.querySelectorAll('.perPageSel').forEach(sel=>sel.addEventListener('change',()=>{
+    perPage=Number(sel.value);store.set('rent-home-perpage',perPage);
+    document.querySelectorAll('.perPageSel').forEach(s=>{s.value=String(perPage);});
+    page=1;render();scrollToListings();
+  }));
+  if(el)el.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
     const v=b.dataset.page;const pages2=Math.max(1,Math.ceil(total/perPage));
     page=v==='prev'?Math.max(1,page-1):v==='next'?Math.min(pages2,page+1):Number(v);
     render();scrollToListings();
