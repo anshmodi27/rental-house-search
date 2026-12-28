@@ -73,10 +73,9 @@ h1 .dot{color:var(--acc)}
 .row.flexwrap{flex-wrap:wrap}
 .row+.row{margin-top:8px}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.fgrid select,.fgrid .chipbtn{width:100%;height:42px;min-height:42px;justify-content:center}
-@media(min-width:700px){.fgrid{grid-template-columns:1.3fr 1fr auto auto}.fgrid .chipbtn{width:auto;padding:0 16px}}
-.scroll{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px}
-.scroll::-webkit-scrollbar{display:none}
+.fgrid select,.fgrid .chipbtn{width:100%;min-width:0;height:42px;min-height:42px;justify-content:center}
+.fgrid2 select{font-size:12.5px;padding:0 8px}
+@media(min-width:700px){.fgrid{grid-template-columns:1.3fr 1fr auto auto}.fgrid.fgrid2{grid-template-columns:1fr 1fr}.fgrid .chipbtn{width:auto;padding:0 16px}}
 .chipbtn{flex:0 0 auto;height:38px;min-height:38px;height:auto;border:1px solid var(--glass-line);background:var(--glass2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--mut);border-radius:12px;padding:0 13px;font-size:12.5px;font-weight:650;line-height:1.2;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .chipbtn.on{color:var(--acc-ink);background:var(--acc);border-color:var(--acc)}
 .chipbtn .c{opacity:.75;font-weight:600}
@@ -92,7 +91,7 @@ input:focus,select:focus{border-color:var(--acc)}
 .viewtgl button+button{border-left:1px solid var(--line)}
 .viewtgl button.on{background:var(--acc);color:var(--acc-ink)}
 .viewtgl svg{width:15px;height:15px;display:block}
-.newrow{margin-top:8px}.newlabel{flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--mut)}.added{font-size:11.5px;color:var(--acc);font-weight:650;margin-top:2px}.rcount{color:var(--faint);font-size:11.5px;margin-left:auto;white-space:nowrap}
+.added{font-size:11.5px;color:var(--acc);font-weight:650;margin-top:2px}.rcount{color:var(--faint);font-size:11.5px;margin-left:auto;white-space:nowrap}
 
 .statusstrip{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 12px;border:1px solid var(--glass-line);border-radius:12px;background:var(--glass);box-shadow:var(--glass-hi);font-size:12.5px;font-weight:650;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .statusstrip .sdot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.16)}
@@ -293,15 +292,16 @@ body.sheetopen{overflow:hidden}
 
   <div class="bar">
     <div class="row">
-      <div class="scroll" id="pills" role="tablist" aria-label="BHK filter"></div>
+      <input type="search" id="q" placeholder="Search society / area…" aria-label="Search society or area">
       <div class="viewtgl" role="group" aria-label="View mode">
         <button type="button" data-view="list" title="List view" aria-label="List view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <button type="button" data-view="grid1" title="Single grid" aria-label="Single column grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="4" width="14" height="7" rx="1.5"/><rect x="5" y="14" width="14" height="7" rx="1.5"/></svg></button>
         <button type="button" data-view="grid2" title="Two-column grid" aria-label="Two column grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
       </div>
     </div>
-    <div class="row">
-      <input type="search" id="q" placeholder="Search society / area…" aria-label="Search society or area">
+    <div class="fgrid fgrid2">
+      <select id="bhkSel" aria-label="BHK"></select>
+      <select id="addedSel" aria-label="Added"></select>
     </div>
     <div class="fgrid">
       <select id="area" aria-label="Area"><option value="">All areas</option></select>
@@ -315,7 +315,6 @@ body.sheetopen{overflow:hidden}
     </div>
   </div>
 
-  <div class="row newrow"><span class="newlabel">🆕 New</span><div class="scroll" id="newPills" role="tablist" aria-label="New homes filter"></div></div>
   <div class="statusstrip" id="statusStrip" role="status"><span class="sdot"></span><span class="stext" id="statusText">Checking for new homes…</span></div>
   <nav class="pager pager-topbar" id="pagerTop" aria-label="Listings per page"></nav>
   <main class="grid" id="grid" data-view="grid1"></main>
@@ -425,7 +424,8 @@ function inNew(l){
  return true;
 }
 function newCounts(){const keep=newFilter;const c={};['all','last','today','week'].forEach(k=>{newFilter=k;c[k]=listings.filter(inNew).length;});newFilter=keep;return c;}
-function newPills(){const c=newCounts();const el=$('#newPills');if(!el)return;el.innerHTML=[['all','All'],['last','Last hour'],['today','Today'],['week','This week']].map(([v,label])=>'<button type="button" class="chipbtn'+(newFilter===v?' on':'')+'" data-new="'+v+'" role="tab" aria-selected="'+(newFilter===v)+'">'+label+' <span class="c">'+c[v]+'</span></button>').join('');el.querySelectorAll('.chipbtn').forEach(b=>b.onclick=()=>{newFilter=b.dataset.new;page=1;newPills();render();});}
+function addedOptions(){const c=newCounts();const el=$('#addedSel');if(!el)return;el.innerHTML=[['all','Added: Anytime'],['last','Added: Last hour'],['today','Added: Today'],['week','Added: This week']].map(([v,label])=>'<option value="'+v+'">'+label+' ('+c[v]+')</option>').join('');el.value=newFilter;}
+function bhkOptions(){const counts={all:listings.length,1:0,2:0,3:0};listings.forEach(l=>counts[l.bhk]=(counts[l.bhk]||0)+1);const el=$('#bhkSel');if(!el)return;el.innerHTML=[['all','All BHK'],[1,'1 BHK'],[2,'2 BHK'],[3,'3 BHK']].map(([v,label])=>'<option value="'+v+'">'+label+' ('+counts[v]+')</option>').join('');el.value=String(bhk);}
 function addedLabel(l){if(!l.first_seen_at)return '';const t=new Date(l.first_seen_at),mins=Math.max(0,Math.round((Date.now()-t)/60000));const time=t.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'});if(mins<60)return 'Added '+mins+'m ago';const a=istDate(t),b=istDate(new Date());if(a.getUTCDate()===b.getUTCDate()&&a.getUTCMonth()===b.getUTCMonth())return 'Added today '+time;return 'Added '+t.toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'})+' '+time;}
 function title(l){return l.society_locality||l.title||(l.bhk+' BHK · '+l.area);}
 function inAnyGroup(id){for(const m of savedByGroup.values())if(m.has(id))return true;return false;}
@@ -483,14 +483,13 @@ function renderPager(total){
 }
 function scrollToListings(){const g=$('#grid');if(!g)return;const y=g.getBoundingClientRect().top+window.scrollY-96;window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}
 function render(){
-  newPills();
   const rows=filtered();const rc=$('#rcount');if(rc)rc.textContent=isFiltered()?rows.length+' shown':'';
   const pages=Math.max(1,Math.ceil(rows.length/perPage));if(page>pages)page=pages;if(page<1)page=1;
   const pageRows=rows.slice((page-1)*perPage,page*perPage);
   $('#grid').dataset.view=view;$('#savedGrid').dataset.view=view;
   document.querySelectorAll('.viewtgl button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
   $('#savedN').textContent=totalSaved()||'';
-  $('#grid').innerHTML=pageRows.length?pageRows.map(l=>card(l,null)).join(''):'<div class="empty">'+(newFilter==='last'?'No new homes in the last hourly check.':newFilter==='today'?'No homes added today yet.':newFilter==='week'?'No homes added this week.':'No homes match these filters.')+'<br>Try another New filter or clear search.</div>';
+  $('#grid').innerHTML=pageRows.length?pageRows.map(l=>card(l,null)).join(''):'<div class="empty">'+(newFilter==='last'?'No new homes in the last hourly check.':newFilter==='today'?'No homes added today yet.':newFilter==='week'?'No homes added this week.':'No homes match these filters.')+'<br>Try another Added filter or clear search.</div>';
   renderPager(rows.length);
   renderSaved();bindCards();
 }
@@ -526,13 +525,14 @@ function bindCards(){
   document.querySelectorAll('[data-share]').forEach(btn=>btn.onclick=()=>shareUrl(location.origin+location.pathname+'?saved='+btn.dataset.share,'Rent home find — saved home'));
 }
 async function shareUrl(url,text){if(navigator.share){try{await navigator.share({title:'Rent home find',text,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(url);toast('Link copied');}catch(e){openSheet('<h3>Copy link</h3><input class="sheetinput" readonly value="'+esc(url)+'" onclick="this.select()"><div class="sheetbtns"><button type="button" class="abtn" data-close>Close</button></div>');}}
-function pills(){const counts={all:listings.length,1:0,2:0,3:0};listings.forEach(l=>counts[l.bhk]=(counts[l.bhk]||0)+1);$('#pills').innerHTML=[['all','All'],[1,'1 BHK'],[2,'2 BHK'],[3,'3 BHK']].map(([v,label])=>'<button type="button" class="chipbtn'+(bhk===v?' on':'')+'" data-bhk="'+v+'">'+label+' <span class="c">'+counts[v]+'</span></button>').join('');document.querySelectorAll('#pills .chipbtn').forEach(p=>p.onclick=()=>{bhk=p.dataset.bhk==='all'?'all':Number(p.dataset.bhk);page=1;pills();newPills();render();});}
 document.querySelectorAll('.viewtgl button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;store.set('rent-home-view',view);render();}));
 function bindToggle(id,get,set){$(id).addEventListener('click',()=>{set(!get());$(id).setAttribute('aria-pressed',get());page=1;render();});}
 bindToggle('#ownerOnly',()=>ownerOnly,v=>ownerOnly=v);bindToggle('#familyOnly',()=>familyOnly,v=>familyOnly=v);
 $('#exitSaved').addEventListener('click',()=>{sharedSet=new Set();history.replaceState(null,'',location.pathname);goView('homes');});
 $('#shareSaved').addEventListener('click',()=>{const g=selectedGroup();const ids=sharedSet.size?[...sharedSet]:(g&&savedByGroup.get(g.id)?[...savedByGroup.get(g.id).keys()]:[]);if(!ids.length){toast('Save a home first ☆');return;}shareUrl(location.origin+location.pathname+'?saved='+ids.join(','),'Rent home find — '+(g?g.name+' · ':'')+ids.length+' saved homes');});
 ['q','area','sort'].forEach(id=>$('#'+id).addEventListener('input',()=>{page=1;render();}));
+$('#bhkSel').addEventListener('change',e=>{bhk=e.target.value==='all'?'all':Number(e.target.value);page=1;render();});
+$('#addedSel').addEventListener('change',e=>{newFilter=e.target.value;page=1;render();});
 
 /* ---- glass bottom sheets ---- */
 function openSheet(html){$('#sheetBox').innerHTML='<div class="grab"></div>'+html;$('#sheetWrap').classList.add('show');document.body.classList.add('sheetopen');$('#sheetBox').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet);const f=$('#sheetBox input');if(f)setTimeout(()=>f.focus(),60);}
@@ -811,7 +811,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   dataGeneratedAt=d.generated_at?new Date(d.generated_at):null;dataGen=dataGeneratedAt;dataError=false;updateStatus();
   $('#upd').textContent=listings.length+' homes · family rentals · Ahmedabad';
   [...new Set(listings.map(l=>l.area).filter(Boolean))].sort().forEach(a=>{const o=document.createElement('option');o.value=a;o.textContent=a;$('#area').appendChild(o);});
-  pills();render();
+  bhkOptions();addedOptions();render();
   if(nearMisses.length){$('#near').innerHTML='<details class="near"><summary>Near misses — why excluded ('+nearMisses.length+')</summary>'+nearMisses.map(n=>'<div class="near-item"><b>'+esc(n.title||'')+'</b><br>'+esc(n.reason||'')+(n.source_url?' · <a href="'+esc(n.source_url)+'" target="_blank" rel="noopener">source</a>':'')+'</div>').join('')+'</details>';}
 }).catch(()=>{dataError=true;updateStatus();$('#upd').textContent='Could not load — pull to refresh';});
 
