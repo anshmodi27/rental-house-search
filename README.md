@@ -14,7 +14,7 @@ Repo: https://github.com/anshmodi27/rental-house-search
 - `index.html` — compact card board, dark/light toggle, List / Grid-1 /
   Grid-2 view toggle (persisted), BHK chips, search, area/sort
   (budget/newest/nearest), owner/family toggle chips, ★ save homes
-  (persisted in localStorage) with a Saved view and shareable
+  (localStorage + Supabase cloud sync via email magic-link sign-in) with a Saved view and shareable
   `?saved=<ids>` links, tap a card for costs
   (deposit/brokerage/maintenance/pay-at-start) and Call/Source/Map/Share
   actions, near-misses collapsed at the bottom

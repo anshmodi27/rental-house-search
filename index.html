@@ -149,6 +149,13 @@ details.near{margin-top:22px;border:1px solid var(--line);border-radius:14px;bac
 details.near summary{min-height:42px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:13px}
 .near-item{border-top:1px solid var(--line);padding:9px 0;font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}
 .near-item a{color:var(--acc)}
+.authbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 0 8px;font-size:12px;color:var(--mut)}
+.authbar .who{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.authbar input[type=email]{flex:1 1 180px;min-height:36px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:13px;outline:none}
+.authbar input[type=email]:focus{border-color:var(--acc)}
+.abtn{min-height:36px;border:1px solid var(--line);background:var(--card);color:var(--acc);border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
+.abtn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.syncst{color:var(--grn);font-weight:700}
 footer{color:var(--faint);font-size:11.5px;margin-top:22px;text-align:center}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:rgba(5,10,16,.92);color:#fff;border:1px solid rgba(255,255,255,.25);padding:9px 15px;border-radius:999px;font-size:13px;font-weight:650;opacity:0;pointer-events:none;transition:.22s;z-index:50;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -165,6 +172,12 @@ footer{color:var(--faint);font-size:11.5px;margin-top:22px;text-align:center}
     <button class="hbtn" id="savedBtn" type="button" aria-pressed="false">★ Saved <span class="n" id="savedN">0</span></button>
     <button class="hbtn icon" id="themeBtn" type="button" aria-label="Toggle dark and light mode" title="Dark / light">◐</button>
   </header>
+  <div class="authbar" id="authbar">
+    <span class="who" id="authWho">Sign in to sync saved homes across devices</span>
+    <input type="email" id="authEmail" placeholder="you@email.com" autocomplete="email" hidden>
+    <button class="abtn primary" id="authBtn" type="button">Sign in</button>
+    <button class="abtn" id="signOutBtn" type="button" hidden>Sign out</button>
+  </div>
 
   <div class="bar">
     <div class="row">
@@ -192,7 +205,7 @@ footer{color:var(--faint);font-size:11.5px;margin-top:22px;text-align:center}
   </div>
 
   <div class="savedbar" id="savedbar">
-    <span id="savedLabel">★ Saved homes</span>
+    <span id="savedLabel">★ Saved homes</span><span class="syncst" id="syncStatus"></span>
     <span class="sp"></span>
     <button class="sbtn primary" id="shareSaved" type="button">Share saved</button>
     <button class="sbtn" id="exitSaved" type="button">All homes</button>
@@ -204,7 +217,12 @@ footer{color:var(--faint);font-size:11.5px;margin-top:22px;text-align:center}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL='https://fyaqzekbnnknqzxupgsd.supabase.co';
+const SUPABASE_KEY='sb_publishable_ONSA8Cv2vp0-E_BZIX6pig_ZRstyg_k';
+const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let sbUser=null,sbSynced=false,sbMergingFor=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>n==null?'Not stated':'₹'+Number(n).toLocaleString('en-IN');
@@ -282,6 +300,7 @@ function syncSavedUI(){
   $('#savedBtn').setAttribute('aria-pressed',savedMode);
   $('#savedbar').classList.toggle('show',savedMode);
   if(savedMode)$('#savedLabel').textContent=sharedSet.size?'★ Shared saved homes':'★ Your saved homes';
+  const ss=$('#syncStatus');if(ss)ss.textContent=sbUser?(sbSynced?'Cloud synced ✓':'Syncing…'):'Sign in to sync';
 }
 function filtered(){
   const q=$('#q').value.trim().toLowerCase(),area=$('#area').value,sort=$('#sort').value;
@@ -313,10 +332,18 @@ function render(){
     const c=btn.closest('.card'),open=c.classList.toggle('open');
     btn.setAttribute('aria-expanded',open);btn.innerHTML=open?'Hide details ▴':'Costs &amp; contact ▾';
   }));
-  document.querySelectorAll('[data-save]').forEach(btn=>btn.addEventListener('click',()=>{
-    const id=btn.dataset.save;
-    if(saved.has(id)){saved.delete(id);toast('Removed from saved');}else{saved.add(id);toast('★ Saved');}
+  document.querySelectorAll('[data-save]').forEach(btn=>btn.addEventListener('click',async()=>{
+    const id=btn.dataset.save,adding=!saved.has(id);
+    if(adding){saved.add(id);toast('★ Saved');}else{saved.delete(id);toast('Removed from saved');}
     store.set('rent-home-saved',[...saved]);render();
+    if(sb&&sbUser){
+      try{
+        const r=adding?await sb.from('saved_homes').upsert({user_id:sbUser.id,listing_id:id},{onConflict:'user_id,listing_id',ignoreDuplicates:true})
+                      :await sb.from('saved_homes').delete().eq('user_id',sbUser.id).eq('listing_id',id);
+        if(r.error)throw r.error;sbSynced=true;
+      }catch(e){sbSynced=false;toast('Saved on this device — cloud sync failed');}
+      syncSavedUI();
+    }
   }));
   document.querySelectorAll('[data-share]').forEach(btn=>btn.addEventListener('click',()=>{
     shareUrl(location.origin+location.pathname+'?saved='+btn.dataset.share,'Rent home find — saved home');
@@ -347,6 +374,56 @@ $('#shareSaved').addEventListener('click',()=>{
   shareUrl(location.origin+location.pathname+'?saved='+ids.join(','),'Rent home find — '+ids.length+' saved home'+(ids.length>1?'s':''));
 });
 ['q','area','sort'].forEach(id=>$('#'+id).addEventListener('input',render));
+
+
+/* ---- Supabase saved-homes sync ---- */
+function syncAuthUI(){
+  const who=$('#authWho'),btn=$('#authBtn'),out=$('#signOutBtn'),email=$('#authEmail');
+  if(sbUser){who.textContent='☁ '+(sbUser.email||'Signed in');btn.hidden=true;email.hidden=true;out.hidden=false;}
+  else{who.textContent='Sign in to sync saved homes across devices';btn.hidden=false;out.hidden=true;}
+  syncSavedUI();
+}
+async function cloudMergeAndLoad(){
+  if(!sb||!sbUser||sbMergingFor===sbUser.id)return;
+  sbMergingFor=sbUser.id;sbSynced=false;syncAuthUI();
+  try{
+    const local=[...saved];
+    if(local.length){
+      const up=await sb.from('saved_homes').upsert(local.map(id=>({user_id:sbUser.id,listing_id:id})),{onConflict:'user_id,listing_id',ignoreDuplicates:true});
+      if(up.error)throw up.error;
+    }
+    const sel=await sb.from('saved_homes').select('listing_id').eq('user_id',sbUser.id);
+    if(sel.error)throw sel.error;
+    saved=new Set((sel.data||[]).map(r=>r.listing_id));
+    store.set('rent-home-saved',[...saved]);
+    sbSynced=true;toast('Cloud synced ✓');
+  }catch(e){sbSynced=false;sbMergingFor=null;toast('Cloud sync failed — using this device');}
+  syncAuthUI();render();
+}
+$('#authBtn').addEventListener('click',async()=>{
+  const email=$('#authEmail');
+  if(email.hidden){email.hidden=false;email.focus();$('#authBtn').textContent='Send magic link';return;}
+  const addr=email.value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)){toast('Enter a valid email');email.focus();return;}
+  if(!sb){toast('Sync unavailable offline');return;}
+  $('#authBtn').disabled=true;$('#authBtn').textContent='Sending…';
+  const {error}=await sb.auth.signInWithOtp({email:addr,options:{emailRedirectTo:location.origin+location.pathname}});
+  $('#authBtn').disabled=false;$('#authBtn').textContent='Send magic link';
+  toast(error?('Could not send link: '+error.message):'Magic link sent — check your email ✉');
+});
+$('#authEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('#authBtn').click();});
+$('#signOutBtn').addEventListener('click',async()=>{
+  if(sb)await sb.auth.signOut();
+  sbUser=null;sbSynced=false;sbMergingFor=null;syncAuthUI();toast('Signed out — saved stays on this device');
+});
+if(sb){
+  sb.auth.getSession().then(({data})=>{sbUser=data&&data.session?data.session.user:null;syncAuthUI();if(sbUser)cloudMergeAndLoad();});
+  sb.auth.onAuthStateChange((_e,session)=>{
+    const u=session?session.user:null;
+    if((u&&u.id)!==(sbUser&&sbUser.id)){sbUser=u;if(!u){sbSynced=false;sbMergingFor=null;}}
+    syncAuthUI();if(sbUser)cloudMergeAndLoad();
+  });
+}else{syncAuthUI();}
 
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   listings=d.fresh_listings||[];nearMisses=d.excluded_examples||[];
