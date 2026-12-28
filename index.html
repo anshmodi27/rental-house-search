@@ -11,58 +11,66 @@
 </script>
 <style>
 :root{
-  --bg:#080b10;--bg2:#0c1118;--card:#101722;--card2:#141d2b;--line:#1e2a3a;--line2:#2c3d54;
+  --bg:#080b10;--bg2:#0c1118;--card:rgba(16,23,34,.62);--card2:rgba(20,29,43,.55);--line:#1e2a3a;--line2:#2c3d54;
   --ink:#e8eef6;--mut:#93a4ba;--faint:#677b93;--acc:#22d3ee;--acc-ink:#04222b;--acc-soft:rgba(34,211,238,.13);
   --grn:#34d399;--amb:#fbbf24;--star:#fbbf24;
-  --shadow:0 8px 24px rgba(0,0,0,.32);--bar:rgba(8,11,16,.92);--ph1:#182435;--ph2:#0e1622;
-  --chip:#141d2b;
+  --shadow:0 8px 24px rgba(0,0,0,.32);--bar:rgba(10,15,22,.62);--ph1:#182435;--ph2:#0e1622;
+  --chip:rgba(20,29,43,.55);--glass:rgba(16,23,34,.58);--glass2:rgba(24,36,53,.55);
+  --glass-line:rgba(148,184,220,.20);--glass-hi:inset 0 1px 0 rgba(255,255,255,.08);
+  --orb1:rgba(34,211,238,.20);--orb2:rgba(167,139,250,.16);--orb3:rgba(52,211,153,.10);
 }
 html[data-theme="light"]{
-  --bg:#f4f6f9;--bg2:#edf1f6;--card:#ffffff;--card2:#f4f7fa;--line:#dde4ec;--line2:#c3d0de;
+  --bg:#f4f6f9;--bg2:#edf1f6;--card:rgba(255,255,255,.66);--card2:rgba(244,247,250,.55);--line:#dde4ec;--line2:#c3d0de;
   --ink:#12202f;--mut:#54657a;--faint:#7d8fa5;--acc:#0e7490;--acc-ink:#ffffff;--acc-soft:rgba(14,116,144,.10);
   --grn:#047857;--amb:#b45309;--star:#d97706;
-  --shadow:0 6px 18px rgba(18,32,47,.08);--bar:rgba(244,246,249,.94);--ph1:#e6edf4;--ph2:#d3dfea;
-  --chip:#f4f7fa;
+  --shadow:0 6px 18px rgba(18,32,47,.10);--bar:rgba(255,255,255,.62);--ph1:#e6edf4;--ph2:#d3dfea;
+  --chip:rgba(255,255,255,.55);--glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.45);
+  --glass-line:rgba(70,100,135,.20);--glass-hi:inset 0 1px 0 rgba(255,255,255,.75);
+  --orb1:rgba(14,116,144,.16);--orb2:rgba(124,93,250,.13);--orb3:rgba(5,150,105,.10);
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%}
 body{background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+ radial-gradient(420px 320px at 12% -4%,var(--orb1),transparent 65%),
+ radial-gradient(460px 360px at 96% 12%,var(--orb2),transparent 65%),
+ radial-gradient(520px 420px at 50% 108%,var(--orb3),transparent 65%)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 14px 48px}
+.wrap{position:relative;z-index:1;width:100%;max-width:1180px;margin:0 auto;padding:0 14px calc(112px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;line-height:1.2}
 button,a.act,summary{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 /* header — title, updated, saved, theme only */
-header{display:flex;align-items:center;gap:8px;padding:14px 0 10px}
+header{display:flex;align-items:center;gap:8px;margin-top:12px;padding:12px 14px;border:1px solid var(--glass-line);border-radius:18px;background:var(--glass);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);box-shadow:var(--shadow),var(--glass-hi)}
 h1{font-size:21px;line-height:1.1;margin:0;font-weight:780;letter-spacing:-.02em;white-space:nowrap}
 h1 .dot{color:var(--acc)}
 .upd{color:var(--faint);font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hspace{flex:1}
-.hbtn{min-height:38px;height:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;font-size:13px;font-weight:650;line-height:1.2;white-space:nowrap;box-shadow:var(--shadow)}
+.hbtn{min-height:38px;height:auto;border:1px solid var(--glass-line);background:var(--glass2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);border-radius:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;font-size:13px;font-weight:650;line-height:1.2;white-space:nowrap;box-shadow:var(--shadow)}
 .hbtn:active{transform:scale(.97)}
 .hbtn.icon{width:38px;padding:8px 0;justify-content:center;font-size:15px}
 .hbtn .n{background:var(--acc-soft);color:var(--acc);border-radius:999px;padding:0 7px;font-size:11.5px;font-weight:750;line-height:18px}
 .hbtn.on{border-color:var(--acc);color:var(--acc)}
 
 /* compact sticky controls */
-.bar{position:sticky;top:0;z-index:20;background:var(--bar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);margin:0 -14px;padding:8px 14px 9px;border-bottom:1px solid var(--line)}
+.bar{position:sticky;top:0;z-index:20;background:var(--bar);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);margin:10px -14px 0;padding:9px 14px 10px;border-bottom:1px solid var(--glass-line);box-shadow:var(--glass-hi)}
 .row{display:flex;gap:6px;align-items:center}
 .row.wrap{flex-wrap:wrap}
 .row+.row{margin-top:6px}
 .scroll{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px}
 .scroll::-webkit-scrollbar{display:none}
-.chipbtn{flex:0 0 auto;min-height:34px;height:auto;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:650;line-height:1.2;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.chipbtn{flex:0 0 auto;min-height:34px;height:auto;border:1px solid var(--glass-line);background:var(--glass2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--mut);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:650;line-height:1.2;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .chipbtn.on{color:var(--acc-ink);background:var(--acc);border-color:var(--acc)}
 .chipbtn .c{opacity:.75;font-weight:600}
 .tgl[aria-pressed="true"]{color:var(--acc);border-color:var(--acc);background:var(--acc-soft)}
 .tgl .box{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--line2);display:inline-grid;place-items:center;font-size:10px;line-height:1;color:transparent;background:transparent}
 .tgl[aria-pressed="true"] .box{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
-input[type=search],select{min-height:38px;height:auto;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:8px 11px;font-size:13.5px;line-height:1.2;outline:none;max-width:100%}
-input[type=search]{flex:1 1 150px}
+input[type=search],select{min-height:40px;height:auto;background:var(--glass2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--glass-line);color:var(--ink);border-radius:11px;padding:8px 11px;font-size:13.5px;line-height:1.2;outline:none;max-width:100%}
+input[type=search]{flex:1 1 100%;width:100%}
 select{flex:0 1 auto}
 input:focus,select:focus{border-color:var(--acc)}
-.viewtgl{flex:0 0 auto;display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card)}
+.viewtgl{flex:0 0 auto;display:flex;border:1px solid var(--glass-line);border-radius:11px;overflow:hidden;background:var(--glass2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .viewtgl button{width:36px;min-height:34px;height:auto;border:0;background:transparent;color:var(--mut);cursor:pointer;display:grid;place-items:center;padding:8px 0}
 .viewtgl button+button{border-left:1px solid var(--line)}
 .viewtgl button.on{background:var(--acc);color:var(--acc-ink)}
@@ -70,11 +78,11 @@ input:focus,select:focus{border-color:var(--acc)}
 .rcount{color:var(--faint);font-size:11.5px;margin-left:auto;white-space:nowrap}
 
 /* saved banner */
-.savedbar{display:none;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;border:1px solid var(--acc);background:var(--acc-soft);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:650;line-height:1.25}
+.savedbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;border:1px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border-radius:16px;padding:11px 12px;font-size:13px;font-weight:650;line-height:1.25;box-shadow:var(--shadow),var(--glass-hi)}
 .savedbar.show{display:flex}
 .savedbar #savedLabel{flex:1 1 auto;white-space:nowrap}
 .savedbar .sp{display:none}
-.sbtn{flex:0 0 auto;min-height:40px;height:auto;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.sbtn{flex:0 0 auto;min-height:40px;height:auto;border-radius:10px;border:1px solid var(--glass-line);background:var(--glass2);color:var(--ink);padding:10px 14px;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:520px){
   .savedbar #savedLabel{flex:1 1 100%}
   .savedbar .sbtn{flex:1 1 0}
@@ -88,17 +96,17 @@ input:focus,select:focus{border-color:var(--acc)}
 .grid[data-view="list"]{grid-template-columns:1fr;gap:9px}
 @media(min-width:700px){.grid[data-view="grid1"]{grid-template-columns:repeat(2,1fr)}.grid[data-view="grid2"]{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1024px){.grid[data-view="grid1"]{grid-template-columns:repeat(3,1fr)}.grid[data-view="grid2"]{grid-template-columns:repeat(4,1fr)}.grid[data-view="list"]{grid-template-columns:repeat(2,1fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;width:100%}
+.card{background:linear-gradient(160deg,var(--glass),var(--card2));border:1px solid var(--glass-line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow),var(--glass-hi);display:flex;flex-direction:column;width:100%}
 .media{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--ph1),var(--ph2));overflow:hidden;flex:0 0 auto}
 .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--faint);text-align:center}
 .ph b{font-size:24px;font-weight:760;letter-spacing:-.02em;color:var(--mut);display:block}
 .ph span{font-size:10px;letter-spacing:.14em;text-transform:uppercase}
 .badges{position:absolute;top:8px;left:8px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 56px);pointer-events:none}
-.badge{font-size:10.5px;font-weight:750;letter-spacing:.02em;line-height:1.25;white-space:nowrap;padding:3px 8px;border-radius:999px;background:rgba(5,10,16,.86);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.badge{font-size:10.5px;font-weight:750;letter-spacing:.02em;line-height:1.25;white-space:nowrap;padding:3px 8px;border-radius:999px;background:rgba(5,10,16,.55);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .badge.fresh{color:#7dd3fc}
 .badge.owner{color:#6ee7b7}
-.star{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(5,10,16,.72);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;z-index:2}
+.star{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(5,10,16,.45);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;z-index:2}
 .star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
 .star.on{color:var(--star);border-color:var(--star)}
 .star.on svg{fill:var(--star)}
@@ -108,10 +116,10 @@ input:focus,select:focus{border-color:var(--acc)}
 .rent small{font-size:12px;color:var(--mut);font-weight:600}
 .title{font-size:14.5px;font-weight:660;line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{font-size:11.5px;line-height:1.3;color:var(--mut);border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:3px 8px;max-width:100%;overflow-wrap:anywhere}
+.chip{font-size:11.5px;line-height:1.3;color:var(--mut);border:1px solid var(--glass-line);background:var(--chip);border-radius:999px;padding:3px 8px;max-width:100%;overflow-wrap:anywhere}
 .chip.owner{color:var(--grn);border-color:var(--grn)}
 .chip.fam{color:var(--amb);border-color:var(--amb)}
-.more{min-height:38px;height:auto;margin-top:auto;border:1px solid var(--line);background:transparent;color:var(--acc);border-radius:11px;padding:9px 12px;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;width:100%}
+.more{min-height:38px;height:auto;margin-top:auto;border:1px solid var(--glass-line);background:var(--glass2);color:var(--acc);border-radius:11px;padding:9px 12px;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;width:100%}
 .details{display:none;border-top:1px solid var(--line);padding-top:10px}
 .card.open .details{display:block}
 .kv{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:13px;margin:0}
@@ -119,7 +127,7 @@ input:focus,select:focus{border-color:var(--acc)}
 .kv dd{margin:0;font-weight:650;text-align:right;overflow-wrap:anywhere}
 .note{color:var(--mut);font-size:12px;margin-top:8px;overflow-wrap:anywhere}
 .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
-.act{flex:1 1 70px;min-height:38px;height:auto;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;padding:9px 10px;text-align:center;background:transparent;cursor:pointer}
+.act{flex:1 1 70px;min-height:38px;height:auto;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid var(--glass-line);background:var(--glass2);color:var(--ink);text-decoration:none;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;padding:9px 10px;text-align:center;cursor:pointer}
 .act.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 
 /* grid2 compact */
@@ -145,15 +153,15 @@ input:focus,select:focus{border-color:var(--acc)}
 .grid[data-view="list"] .card.open .body{flex:1 1 200px}
 
 .empty{grid-column:1/-1;border:1px dashed var(--line2);border-radius:16px;padding:32px 18px;text-align:center;color:var(--mut);font-size:13.5px}
-details.near{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:2px 13px}
+details.near{margin-top:22px;border:1px solid var(--glass-line);border-radius:16px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:2px 13px;box-shadow:var(--glass-hi)}
 details.near summary{min-height:42px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:13px}
 .near-item{border-top:1px solid var(--line);padding:9px 0;font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}
 .near-item a{color:var(--acc)}
 .authbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 0 8px;font-size:12px;color:var(--mut)}
 .authbar .who{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.authbar input[type=email]{flex:1 1 180px;min-height:36px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:13px;outline:none}
+.authbar input[type=email]{flex:1 1 180px;min-height:38px;background:var(--glass2);border:1px solid var(--glass-line);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:13px;outline:none}
 .authbar input[type=email]:focus{border-color:var(--acc)}
-.abtn{min-height:36px;border:1px solid var(--line);background:var(--card);color:var(--acc);border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
+.abtn{min-height:38px;border:1px solid var(--glass-line);background:var(--glass2);color:var(--acc);border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
 .abtn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .syncst{color:var(--grn);font-weight:700}
 .hhbar{display:none;flex-wrap:wrap;align-items:center;gap:6px;padding:0 0 9px;font-size:12px;color:var(--mut)}
@@ -162,15 +170,45 @@ details.near summary{min-height:42px;display:flex;align-items:center;cursor:poin
 .hhbar .hhinfo b{color:var(--ink)}
 .hhbar code{background:var(--acc-soft);color:var(--acc);border-radius:6px;padding:1px 6px;font-weight:750}
 .voterow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.vbtn{min-height:32px;border:1px solid var(--line);background:var(--chip);color:var(--mut);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;line-height:1.2;white-space:nowrap}
+.vbtn{min-height:32px;border:1px solid var(--glass-line);background:var(--chip);color:var(--mut);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;line-height:1.2;white-space:nowrap}
 .vbtn.on{border-color:var(--acc);color:var(--acc);background:var(--acc-soft)}
 .byline{font-size:11.5px;color:var(--mut)}
 .byline b{color:var(--acc)}
 .statusrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--mut)}
 .statusrow select{min-height:34px;flex:1}
 footer{color:var(--faint);font-size:11.5px;margin-top:22px;text-align:center}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:rgba(5,10,16,.92);color:#fff;border:1px solid rgba(255,255,255,.25);padding:9px 15px;border-radius:999px;font-size:13px;font-weight:650;opacity:0;pointer-events:none;transition:.22s;z-index:50;max-width:calc(100vw - 32px);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transform:translate(-50%,16px);background:rgba(5,10,16,.92);color:#fff;border:1px solid rgba(255,255,255,.25);padding:9px 15px;border-radius:999px;font-size:13px;font-weight:650;opacity:0;pointer-events:none;transition:.22s;z-index:50;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* views + panels + groups/account */
+.view{display:none}.view.on{display:block}
+.panel{margin-top:12px;border:1px solid var(--glass-line);border-radius:18px;background:var(--glass);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);box-shadow:var(--shadow),var(--glass-hi);padding:14px}
+.panel h2{margin:0 0 4px;font-size:16px;letter-spacing:-.01em}
+.panel .sub{color:var(--mut);font-size:12.5px;margin:0 0 10px}
+.gcard{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--glass-line);background:var(--glass2);border-radius:14px;padding:11px 12px;margin-top:9px;box-shadow:var(--glass-hi)}
+.gcard .ginfo{flex:1 1 180px;min-width:0}
+.gcard .gname{font-weight:750;font-size:14px;overflow-wrap:anywhere}
+.gcard .gmeta{color:var(--mut);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+.gcard code{background:var(--acc-soft);color:var(--acc);border-radius:6px;padding:1px 6px;font-weight:750}
+.gtag{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--acc-ink);background:var(--acc);border-radius:999px;padding:2px 8px;vertical-align:2px;margin-left:6px}
+.switchrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:10px 1px 2px}
+.switchrow::-webkit-scrollbar{display:none}
+.acctrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--glass-line);font-size:13px}
+.acctrow:first-of-type{border-top:0}
+.acctrow .lab{flex:1 1 140px;color:var(--mut)}
+.acctrow .val{font-weight:650;overflow-wrap:anywhere;text-align:right}
+.acctrow input[type=text]{flex:1 1 140px;min-height:38px;background:var(--glass2);border:1px solid var(--glass-line);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:13px;outline:none}
+.acctrow input[type=text]:focus{border-color:var(--acc)}
+.authbar{padding:2px 0 4px}
+/* floating glass bottom navbar */
+.bottomnav{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(430px,calc(100% - 24px));display:flex;gap:4px;padding:6px;border-radius:24px;border:1px solid var(--glass-line);background:var(--bar);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);box-shadow:0 14px 36px rgba(0,0,0,.30),var(--glass-hi);transition:transform .28s ease,opacity .28s ease}
+.bottomnav.hide{transform:translate(-50%,calc(100% + 26px));opacity:0;pointer-events:none}
+.bottomnav button{position:relative;flex:1 1 0;min-height:50px;border:0;border-radius:18px;background:transparent;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;line-height:1.1;padding:5px 2px}
+.bottomnav button svg{width:20px;height:20px;display:block}
+.bottomnav button.on{color:var(--acc);background:var(--acc-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.bottomnav .nbadge{position:absolute;top:3px;right:calc(50% - 21px);min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:10px;font-weight:800;line-height:17px;text-align:center}
+.bottomnav .nbadge:empty{display:none}
+@media(min-width:700px){.bottomnav{width:min(480px,calc(100% - 32px))}}
 </style>
 </head>
 <body>
@@ -181,17 +219,10 @@ footer{color:var(--faint);font-size:11.5px;margin-top:22px;text-align:center}
       <div class="upd" id="upd">Loading…</div>
     </div>
     <div class="hspace"></div>
-    <button class="hbtn" id="savedBtn" type="button" aria-pressed="false">★ Saved <span class="n" id="savedN">0</span></button>
     <button class="hbtn icon" id="themeBtn" type="button" aria-label="Toggle dark and light mode" title="Dark / light">◐</button>
   </header>
-  <div class="authbar" id="authbar">
-    <span class="who" id="authWho">Sign in to sync saved homes across devices</span>
-    <input type="email" id="authEmail" placeholder="you@email.com" autocomplete="email" hidden>
-    <button class="abtn primary" id="authBtn" type="button">Sign in</button>
-    <button class="abtn" id="signOutBtn" type="button" hidden>Sign out</button>
-  </div>
 
-  <div class="hhbar" id="hhbar"></div>
+  <section class="view on" id="view-homes" aria-label="Homes">
 
   <div class="bar">
     <div class="row">
@@ -204,9 +235,9 @@ footer{color:var(--faint);font-size:11.5px;margin-top:22px;text-align:center}
     </div>
     <div class="row">
       <input type="search" id="q" placeholder="Search society / area…" aria-label="Search society or area">
-      <select id="area" aria-label="Area"><option value="">All areas</option></select>
     </div>
     <div class="row wrap">
+      <select id="area" aria-label="Area"><option value="">All areas</option></select>
       <select id="sort" aria-label="Sort">
         <option value="budget">Budget ↑</option>
         <option value="newest">Newest</option>
@@ -218,17 +249,57 @@ footer{color:var(--faint);font-size:11.5px;margin-top:22px;text-align:center}
     </div>
   </div>
 
-  <div class="savedbar" id="savedbar">
-    <span id="savedLabel">★ Saved homes</span><span class="syncst" id="syncStatus"></span>
-    <span class="sp"></span>
-    <button class="sbtn primary" id="shareSaved" type="button">Share saved</button>
-    <button class="sbtn" id="exitSaved" type="button">All homes</button>
-  </div>
-
   <main class="grid" id="grid" data-view="grid1"></main>
   <div id="near"></div>
   <footer>₹15k–20k · 1–3 BHK · family homes · last 30 days · refreshed hourly</footer>
+  </section>
+
+  <section class="view" id="view-saved" aria-label="Saved">
+    <div class="savedbar" id="savedbar">
+      <span id="savedLabel">★ Saved homes</span><span class="syncst" id="syncStatus"></span>
+      <span class="sp"></span>
+      <button class="sbtn primary" id="shareSaved" type="button">Share saved</button>
+      <button class="sbtn" id="exitSaved" type="button">All homes</button>
+    </div>
+    <div class="switchrow" id="savedSwitch" aria-label="Saved group switcher"></div>
+    <main class="grid" id="savedGrid" data-view="grid1"></main>
+  </section>
+
+  <section class="view" id="view-groups" aria-label="Groups">
+    <div class="panel">
+      <h2>👫 Saved groups</h2>
+      <p class="sub">Collections you save into together — like Instagram saved collections, with collaboration. Star a home and it goes to your active group.</p>
+      <div id="groupsContent"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-account" aria-label="Account">
+    <div class="panel">
+      <h2>👤 Account</h2>
+      <p class="sub">Sign in to sync saved homes and groups across devices. Listings are public — no sign-in needed to browse.</p>
+      <div class="authbar" id="authbar">
+        <span class="who" id="authWho">Sign in to sync saved homes across devices</span>
+        <input type="email" id="authEmail" placeholder="you@email.com" autocomplete="email" hidden>
+        <button class="abtn primary" id="authBtn" type="button">Sign in</button>
+        <button class="abtn" id="signOutBtn" type="button" hidden>Sign out</button>
+      </div>
+      <div class="acctrow"><span class="lab">Display name (shown as “by …”)</span>
+        <input type="text" id="displayName" placeholder="Your name" autocomplete="name">
+        <button class="abtn" id="saveDisplay" type="button">Save</button></div>
+      <div class="acctrow"><span class="lab">Theme</span><span class="val" id="themeVal"></span>
+        <button class="abtn" id="themeBtn2" type="button">Toggle</button></div>
+      <div class="acctrow"><span class="lab">My groups</span><span class="val" id="acctGroups">—</span></div>
+      <div class="acctrow"><span class="lab">Saved sync</span><span class="val" id="acctSync">On this device</span></div>
+    </div>
+  </section>
 </div>
+
+<nav class="bottomnav" id="bottomNav" aria-label="Main">
+  <button type="button" data-nav="homes" class="on" aria-label="Homes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>Homes</button>
+  <button type="button" data-nav="saved" aria-label="Saved"><span class="nbadge" id="savedN"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Saved</button>
+  <button type="button" data-nav="groups" aria-label="Groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 15.2c2.3.2 3.7 1.8 4.1 4.3"/></svg>Groups</button>
+  <button type="button" data-nav="account" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>Account</button>
+</nav>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -237,7 +308,7 @@ const SUPABASE_URL='https://fyaqzekbnnknqzxupgsd.supabase.co';
 const SUPABASE_KEY='sb_publishable_ONSA8Cv2vp0-E_BZIX6pig_ZRstyg_k';
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let sbUser=null,sbSynced=false,sbMergingFor=null;
-let household=null,hhMembers=[],myDisplayName='';try{myDisplayName=JSON.parse(localStorage.getItem('rent-home-display')||'""');}catch(e){}
+let household=null,households=[],hhMembers=[],myDisplayName='';try{myDisplayName=JSON.parse(localStorage.getItem('rent-home-display')||'""');}catch(e){}
 let sharedSaved=new Map(),sharedVotes=new Map(),hhLoading=false,joinPrompted=false;
 const joinCodeParam=(new URLSearchParams(location.search).get('join')||'').trim().toUpperCase();
 const $=s=>document.querySelector(s);
@@ -248,13 +319,38 @@ let listings=[],nearMisses=[],bhk='all',ownerOnly=false,familyOnly=false;
 let view=store.get('rent-home-view','grid1');if(!['list','grid1','grid2'].includes(view))view='grid1';
 let saved=new Set(store.get('rent-home-saved',[]));
 const sharedIds=(new URLSearchParams(location.search).get('saved')||'').split(',').filter(Boolean);
-let savedMode=sharedIds.length>0;
 let sharedSet=new Set(sharedIds);
+let currentView=sharedIds.length?'saved':(joinCodeParam?'groups':'homes');
 
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
-function syncThemeBtn(){const t=document.documentElement.dataset.theme;$('#themeBtn').textContent=t==='dark'?'☀':'☾';$('#themeBtn').setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode');}
-$('#themeBtn').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('rent-home-theme',t);}catch(e){}syncThemeBtn();});
+function syncThemeBtn(){const t=document.documentElement.dataset.theme;$('#themeBtn').textContent=t==='dark'?'☀':'☾';$('#themeBtn').setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode');const tv=$('#themeVal');if(tv)tv.textContent=t==='dark'?'Dark':'Light';}
+function toggleTheme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('rent-home-theme',t);}catch(e){}syncThemeBtn();}
+$('#themeBtn').addEventListener('click',toggleTheme);$('#themeBtn2').addEventListener('click',toggleTheme);
 syncThemeBtn();
+
+/* ---- SPA views + floating navbar ---- */
+function goView(name){
+  currentView=name;
+  ['homes','saved','groups','account'].forEach(v=>$('#view-'+v).classList.toggle('on',v===name));
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===name));
+  $('#bottomNav').classList.remove('hide');
+  window.scrollTo({top:0,behavior:'instant' in window?'instant':'auto'});
+  render();
+}
+document.querySelectorAll('#bottomNav button').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.nav)));
+(function(){
+  let lastY=window.scrollY,ticking=false;
+  window.addEventListener('scroll',()=>{
+    if(ticking)return;ticking=true;
+    requestAnimationFrame(()=>{
+      const y=window.scrollY,nav=$('#bottomNav');
+      const nearBottom=window.innerHeight+y>document.documentElement.scrollHeight-140;
+      if(y>150&&y-lastY>8&&!nearBottom)nav.classList.add('hide');
+      else if(lastY-y>8||y<150||nearBottom)nav.classList.remove('hide');
+      lastY=y;ticking=false;
+    });
+  },{passive:true});
+})();
 
 /* stable short id from source_url */
 function lid(l){const s=String(l.source_url||l.title||'');let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36);}
@@ -322,18 +418,27 @@ function card(l){
 
 function activeSavedSet(){return sharedSet.size?sharedSet:(household?new Set(sharedSaved.keys()):saved);}
 function syncSavedUI(){
-  $('#savedN').textContent=household?sharedSaved.size:saved.size;
-  $('#savedBtn').classList.toggle('on',savedMode);
-  $('#savedBtn').setAttribute('aria-pressed',savedMode);
-  $('#savedbar').classList.toggle('show',savedMode);
-  if(savedMode)$('#savedLabel').textContent=sharedSet.size?'★ Shared saved homes':(household?'★ '+household.name+' — shared':'★ Your saved homes');
+  const n=sharedSet.size?sharedSet.size:(household?sharedSaved.size:saved.size);
+  $('#savedN').textContent=n||'';
+  $('#savedLabel').textContent=sharedSet.size?'★ Shared saved homes':(household?'★ '+household.name:'★ Your saved homes');
   const ss=$('#syncStatus');if(ss)ss.textContent=household?'Shared ✓':(sbUser?(sbSynced?'Cloud synced ✓':'Syncing…'):'Sign in to sync');
+  const as=$('#acctSync');if(as)as.textContent=household?'Shared group ✓':(sbUser?(sbSynced?'Cloud synced ✓':'Syncing…'):'On this device');
+  renderSavedSwitch();
+}
+function renderSavedSwitch(){
+  const el=$('#savedSwitch');if(!el)return;
+  if(sharedSet.size){el.innerHTML='';return;}
+  const chips=[{id:'personal',name:'★ Personal'}].concat(households.map(h=>({id:h.id,name:'👫 '+h.name})));
+  el.innerHTML=chips.map(c=>'<button type="button" class="chipbtn'+(((household?household.id:'personal')===c.id)?' on':'')+'" data-switch="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('')
+    +(sbUser?'<button type="button" class="chipbtn" data-switch="__new">+ New group</button>':'');
+  el.querySelectorAll('[data-switch]').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.switch==='__new'){goView('groups');return;}
+    switchGroup(b.dataset.switch);
+  }));
 }
 function filtered(){
   const q=$('#q').value.trim().toLowerCase(),area=$('#area').value,sort=$('#sort').value;
-  const set=activeSavedSet();
   let rows=listings.filter(l=>
-    (!savedMode||set.has(lid(l)))&&
     (bhk==='all'||l.bhk===bhk)&&
     (!area||l.area===area)&&
     (!ownerOnly||isOwner(l))&&
@@ -345,16 +450,25 @@ function filtered(){
     :(a.rent_inr??1e9)-(b.rent_inr??1e9));
   return rows;
 }
-function isFiltered(){return savedMode||bhk!=='all'||$('#q').value.trim()||$('#area').value||ownerOnly||familyOnly;}
+function isFiltered(){return bhk!=='all'||$('#q').value.trim()||$('#area').value||ownerOnly||familyOnly;}
+function savedRows(){
+  const set=activeSavedSet();
+  return listings.filter(l=>set.has(lid(l))).sort((a,b)=>(a.rent_inr??1e9)-(b.rent_inr??1e9));
+}
 function render(){
   const rows=filtered();
   $('#rcount').textContent=isFiltered()?rows.length+' shown':'';
-  $('#grid').dataset.view=view;
+  $('#grid').dataset.view=view;$('#savedGrid').dataset.view=view;
   document.querySelectorAll('.viewtgl button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
   syncSavedUI();
   $('#grid').innerHTML=rows.length?rows.map(card).join('')
-    :savedMode?'<div class="empty">No saved homes yet.<br>Tap ☆ on any home to save it '+(household?'to your shared list':'here')+'.</div>'
     :'<div class="empty">No homes match these filters.<br>Try clearing search or filters.</div>';
+  const srows=savedRows();
+  $('#savedGrid').innerHTML=srows.length?srows.map(card).join('')
+    :'<div class="empty">No saved homes in '+(household?esc(household.name):'your list')+' yet.<br>Tap ☆ on any home to save it '+(household?'to this group':'here')+'.</div>';
+  bindCards();
+}
+function bindCards(){
   document.querySelectorAll('.more').forEach(btn=>btn.addEventListener('click',()=>{
     const c=btn.closest('.card'),open=c.classList.toggle('open');
     btn.setAttribute('aria-expanded',open);btn.innerHTML=open?'Hide details ▴':'Costs &amp; contact ▾';
@@ -422,8 +536,7 @@ document.querySelectorAll('.viewtgl button').forEach(b=>b.addEventListener('clic
 function bindToggle(id,get,set){$(id).addEventListener('click',()=>{set(!get());$(id).setAttribute('aria-pressed',get());render();});}
 bindToggle('#ownerOnly',()=>ownerOnly,v=>ownerOnly=v);
 bindToggle('#familyOnly',()=>familyOnly,v=>familyOnly=v);
-$('#savedBtn').addEventListener('click',()=>{savedMode=!savedMode;if(!savedMode){sharedSet=new Set();history.replaceState(null,'',location.pathname);}render();});
-$('#exitSaved').addEventListener('click',()=>{savedMode=false;sharedSet=new Set();history.replaceState(null,'',location.pathname);render();});
+$('#exitSaved').addEventListener('click',()=>{sharedSet=new Set();history.replaceState(null,'',location.pathname);goView('homes');});
 $('#shareSaved').addEventListener('click',()=>{
   const ids=[...activeSavedSet()];
   if(!ids.length){toast('Save a home first ☆');return;}
@@ -437,7 +550,7 @@ function syncAuthUI(){
   const who=$('#authWho'),btn=$('#authBtn'),out=$('#signOutBtn'),email=$('#authEmail');
   if(sbUser){who.textContent='☁ '+(sbUser.email||'Signed in');btn.hidden=true;email.hidden=true;out.hidden=false;}
   else{who.textContent='Sign in to sync saved homes across devices';btn.hidden=false;out.hidden=true;}
-  syncSavedUI();renderHouseholdBar();
+  syncSavedUI();renderGroups();renderAccount();
 }
 
 /* ---- Shared household list ---- */
@@ -451,27 +564,55 @@ function askDisplay(){
   if(n===null)return null;
   myDisplayName=n.trim()||defaultDisplay();store.set('rent-home-display',myDisplayName);return myDisplayName;
 }
-function renderHouseholdBar(){
-  const bar=$('#hhbar');if(!bar)return;
+function renderGroups(){
+  const el=$('#groupsContent');if(!el)return;
   if(!sbUser){
-    if(joinCodeParam){bar.className='hhbar show';bar.innerHTML='<span class="hhinfo">👫 You were invited to a shared list (<code>'+esc(joinCodeParam)+'</code>). Sign in above, then join.</span>';}
-    else{bar.className='hhbar';bar.innerHTML='';}
+    el.innerHTML=(joinCodeParam?'<p class="sub">👫 You were invited to a shared list (<code>'+esc(joinCodeParam)+'</code>). Sign in first, then join.</p>':'')
+      +'<p class="sub">Sign in to create or join saved groups and collaborate.</p>'
+      +'<button type="button" class="abtn primary" id="gSignIn">Sign in</button>';
+    const b=$('#gSignIn');if(b)b.addEventListener('click',()=>goView('account'));
     return;
   }
-  bar.className='hhbar show';
-  if(!household){
-    bar.innerHTML='<span class="hhinfo">👫 <b>Shared list</b> — save homes together with your fiancée</span>'
-      +'<button type="button" class="abtn primary" id="hhCreate">Create shared list</button>'
-      +'<button type="button" class="abtn" id="hhJoin">Join with code</button>';
-    $('#hhCreate').addEventListener('click',createHousehold);
-    $('#hhJoin').addEventListener('click',()=>joinHousehold());
-    return;
+  let html='<div class="row wrap"><button type="button" class="abtn primary" id="hhCreate">+ Create group</button>'
+    +'<button type="button" class="abtn" id="hhJoin">Join with code</button></div>';
+  if(!households.length)html+='<p class="sub" style="margin-top:10px">No groups yet — create one and invite your fiancée, family or friends.</p>';
+  html+=households.map(h=>{
+    const active=household&&household.id===h.id;
+    const names=(h.members||[]).map(m=>m.display_name).filter(Boolean).join(', ');
+    return '<div class="gcard"><div class="ginfo"><div class="gname">👫 '+esc(h.name)+(active?'<span class="gtag">Active</span>':'')+'</div>'
+      +'<div class="gmeta">'+(h.members?h.members.length:1)+' member'+((h.members&&h.members.length===1)?'':'s')+(names?' ('+esc(names)+')':'')
+      +' · '+(h.savedCount==null?'':h.savedCount+' saved · ')+'code <code>'+esc(h.join_code)+'</code></div></div>'
+      +(active?'':'<button type="button" class="abtn" data-gswitch="'+esc(h.id)+'">Switch</button>')
+      +'<button type="button" class="abtn primary" data-ginvite="'+esc(h.id)+'">Copy invite</button></div>';
+  }).join('');
+  el.innerHTML=html;
+  $('#hhCreate').addEventListener('click',createHousehold);
+  $('#hhJoin').addEventListener('click',()=>joinHousehold());
+  el.querySelectorAll('[data-gswitch]').forEach(b=>b.addEventListener('click',()=>switchGroup(b.dataset.gswitch)));
+  el.querySelectorAll('[data-ginvite]').forEach(b=>b.addEventListener('click',()=>{
+    const h=households.find(x=>x.id===b.dataset.ginvite);if(!h)return;
+    shareUrl(location.origin+location.pathname+'?join='+h.join_code,'Join our shared Rent home find list “'+h.name+'” — code '+h.join_code);
+  }));
+}
+function renderAccount(){
+  const dn=$('#displayName');
+  if(dn&&document.activeElement!==dn)dn.value=myDisplayName||'';
+  const ag=$('#acctGroups');
+  if(ag)ag.textContent=!sbUser?'Sign in to see groups':(households.length?households.map(h=>h.name).join(', '):'No groups yet');
+  syncThemeBtn();
+}
+async function switchGroup(id){
+  sharedSet=new Set();
+  if(id==='personal'){
+    household=null;hhMembers=[];sharedSaved=new Map();sharedVotes=new Map();
+    store.set('rent-home-household','personal');
+    toast('★ Personal saved list');renderGroups();render();return;
   }
-  const names=hhMembers.map(m=>m.display_name).filter(Boolean).join(', ');
-  bar.innerHTML='<span class="hhinfo">👫 <b>'+esc(household.name)+'</b> · '+hhMembers.length+' member'+(hhMembers.length===1?'':'s')
-    +(names?' ('+esc(names)+')':'')+' · code <code>'+esc(household.join_code)+'</code></span>'
-    +'<button type="button" class="abtn primary" id="hhInvite">Copy invite</button>';
-  $('#hhInvite').addEventListener('click',()=>shareUrl(location.origin+location.pathname+'?join='+household.join_code,'Join our shared Rent home find list — code '+household.join_code));
+  const h=households.find(x=>x.id===id);if(!h)return;
+  household={id:h.id,name:h.name,join_code:h.join_code};
+  store.set('rent-home-household',household.id);
+  try{await loadSharedData();}catch(e){toast('Could not load group');}
+  toast('👫 Active group: '+h.name);renderGroups();render();
 }
 async function loadSharedData(){
   if(!sb||!household)return;
@@ -485,6 +626,8 @@ async function loadSharedData(){
   sharedVotes=new Map();
   (vt.data||[]).forEach(r=>{if(!sharedVotes.has(r.listing_id))sharedVotes.set(r.listing_id,[]);sharedVotes.get(r.listing_id).push(r);});
   if(!mem.error)hhMembers=mem.data||[];
+  const entry=households.find(h=>h.id===household.id);
+  if(entry){entry.members=hhMembers;entry.savedCount=sharedSaved.size;}
   const me=hhMembers.find(m=>sbUser&&m.user_id===sbUser.id);
   if(me&&me.display_name){myDisplayName=me.display_name;store.set('rent-home-display',myDisplayName);}
 }
@@ -494,41 +637,55 @@ async function mergePersonalIntoShared(){
   const r=await sb.from('shared_saved').upsert(rows,{onConflict:'household_id,listing_id',ignoreDuplicates:true});
   if(r.error)throw r.error;
 }
-async function loadHousehold(preferId){
+async function loadHouseholds(preferId){
   if(!sb||!sbUser||hhLoading)return;hhLoading=true;
   try{
     const mem=await sb.from('household_members').select('household_id,display_name,households(id,name,join_code)').eq('user_id',sbUser.id);
     if(mem.error)throw mem.error;
-    const rows=mem.data||[];
+    const rows=(mem.data||[]).filter(r=>r.households);
+    households=rows.map(r=>({id:r.households.id,name:r.households.name,join_code:r.households.join_code,members:[],savedCount:null}));
+    const meRow=rows.find(r=>r.display_name);
+    if(meRow){myDisplayName=meRow.display_name;store.set('rent-home-display',myDisplayName);}
+    await Promise.all(households.map(async h=>{
+      try{
+        const [m,c]=await Promise.all([
+          sb.from('household_members').select('user_id,display_name').eq('household_id',h.id),
+          sb.from('shared_saved').select('listing_id',{count:'exact',head:true}).eq('household_id',h.id)
+        ]);
+        if(!m.error)h.members=m.data||[];
+        if(!c.error)h.savedCount=c.count;
+      }catch(e){}
+    }));
     const want=preferId||store.get('rent-home-household','');
-    const row=rows.find(r=>r.household_id===want)||rows[0];
-    if(row&&row.households){
-      household=row.households;store.set('rent-home-household',household.id);
-      if(row.display_name){myDisplayName=row.display_name;store.set('rent-home-display',myDisplayName);}
-      await loadSharedData();
-    }else{household=null;hhMembers=[];sharedSaved=new Map();sharedVotes=new Map();}
+    if(want==='personal'&&!preferId){household=null;hhMembers=[];sharedSaved=new Map();sharedVotes=new Map();}
+    else{
+      const h=households.find(x=>x.id===want)||households[0];
+      if(h){household={id:h.id,name:h.name,join_code:h.join_code};store.set('rent-home-household',household.id);await loadSharedData();}
+      else{household=null;hhMembers=[];sharedSaved=new Map();sharedVotes=new Map();}
+    }
   }catch(e){/* household tables may not be ready yet; personal saved still works */}
-  hhLoading=false;renderHouseholdBar();render();
-  if(joinCodeParam&&sbUser&&!joinPrompted&&(!household||household.join_code!==joinCodeParam)){
+  hhLoading=false;renderGroups();renderAccount();render();
+  if(joinCodeParam&&sbUser&&!joinPrompted&&!households.some(h=>h.join_code===joinCodeParam)){
     joinPrompted=true;setTimeout(()=>joinHousehold(joinCodeParam),350);
   }
 }
 async function afterHouseholdJoined(row){
   household={id:row.id,name:row.name,join_code:row.join_code};
   store.set('rent-home-household',household.id);
-  try{await mergePersonalIntoShared();await loadSharedData();}catch(e){}
-  renderHouseholdBar();savedMode=true;render();
-  toast('👫 Shared list ready — code '+household.join_code);
+  try{await mergePersonalIntoShared();}catch(e){}
+  await loadHouseholds(household.id);
+  goView('saved');
+  toast('👫 Group ready — code '+household.join_code);
 }
 async function createHousehold(){
   if(!sb||!sbUser)return;
   const display=askDisplay();if(display===null)return;
-  const name=prompt('Shared list name','Our homes');if(name===null)return;
+  const name=prompt('Group name (e.g. Our homes, Family, Friends)','Our homes');if(name===null)return;
   try{
     const r=await sb.rpc('create_household',{p_name:name.trim()||'Our homes',p_display:display});
     if(r.error)throw r.error;
     await afterHouseholdJoined(Array.isArray(r.data)?r.data[0]:r.data);
-  }catch(e){toast('Could not create shared list: '+(e.message||e));}
+  }catch(e){toast('Could not create group: '+(e.message||e));}
 }
 async function joinHousehold(codeArg){
   if(!sb||!sbUser){toast('Sign in first, then join');return;}
@@ -542,9 +699,9 @@ async function joinHousehold(codeArg){
     await afterHouseholdJoined(Array.isArray(r.data)?r.data[0]:r.data);
   }catch(e){toast('Could not join: '+(e.message||e));}
 }
-setInterval(()=>{if(household&&document.visibilityState==='visible')loadSharedData().then(()=>{renderHouseholdBar();render();}).catch(()=>{});},30000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&household)loadSharedData().then(()=>{renderHouseholdBar();render();}).catch(()=>{});});
-window.addEventListener('focus',()=>{if(household)loadSharedData().then(()=>{renderHouseholdBar();render();}).catch(()=>{});});
+setInterval(()=>{if(household&&document.visibilityState==='visible')loadSharedData().then(()=>{renderGroups();render();}).catch(()=>{});},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&household)loadSharedData().then(()=>{renderGroups();render();}).catch(()=>{});});
+window.addEventListener('focus',()=>{if(household)loadSharedData().then(()=>{renderGroups();render();}).catch(()=>{});});
 
 async function cloudMergeAndLoad(){
   if(!sb||!sbUser||sbMergingFor===sbUser.id)return;
@@ -561,7 +718,7 @@ async function cloudMergeAndLoad(){
     store.set('rent-home-saved',[...saved]);
     sbSynced=true;toast('Cloud synced ✓');
   }catch(e){sbSynced=false;sbMergingFor=null;toast('Cloud sync failed — using this device');}
-  syncAuthUI();render();loadHousehold();
+  syncAuthUI();render();loadHouseholds();
 }
 $('#authBtn').addEventListener('click',async()=>{
   const email=$('#authEmail');
@@ -577,21 +734,36 @@ $('#authBtn').addEventListener('click',async()=>{
 $('#authEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('#authBtn').click();});
 $('#signOutBtn').addEventListener('click',async()=>{
   if(sb)await sb.auth.signOut();
-  sbUser=null;sbSynced=false;sbMergingFor=null;household=null;hhMembers=[];sharedSaved=new Map();sharedVotes=new Map();syncAuthUI();render();toast('Signed out — saved stays on this device');
+  sbUser=null;sbSynced=false;sbMergingFor=null;household=null;households=[];hhMembers=[];sharedSaved=new Map();sharedVotes=new Map();syncAuthUI();render();toast('Signed out — saved stays on this device');
 });
 if(sb){
   sb.auth.getSession().then(({data})=>{sbUser=data&&data.session?data.session.user:null;syncAuthUI();if(sbUser)cloudMergeAndLoad();});
   sb.auth.onAuthStateChange((_e,session)=>{
     const u=session?session.user:null;
-    if((u&&u.id)!==(sbUser&&sbUser.id)){sbUser=u;if(!u){sbSynced=false;sbMergingFor=null;household=null;hhMembers=[];sharedSaved=new Map();sharedVotes=new Map();}}
+    if((u&&u.id)!==(sbUser&&sbUser.id)){sbUser=u;if(!u){sbSynced=false;sbMergingFor=null;household=null;households=[];hhMembers=[];sharedSaved=new Map();sharedVotes=new Map();}}
     syncAuthUI();if(sbUser)cloudMergeAndLoad();
   });
 }else{syncAuthUI();}
 
+$('#saveDisplay').addEventListener('click',async()=>{
+  const n=$('#displayName').value.trim();if(!n){toast('Enter a name');return;}
+  myDisplayName=n;store.set('rent-home-display',n);
+  if(sb&&sbUser){
+    try{const r=await sb.from('household_members').update({display_name:n}).eq('user_id',sbUser.id);if(r.error)throw r.error;
+      households.forEach(h=>(h.members||[]).forEach(m=>{if(m.user_id===sbUser.id)m.display_name=n;}));
+      hhMembers.forEach(m=>{if(m.user_id===sbUser.id)m.display_name=n;});
+    }catch(e){toast('Saved on this device — group update failed');renderGroups();return;}
+  }
+  toast('Name saved');renderGroups();
+});
+renderGroups();renderAccount();
+goView(currentView);
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   listings=d.fresh_listings||[];nearMisses=d.excluded_examples||[];
   const upd=d.generated_at?new Date(d.generated_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
-  $('#upd').textContent=upd?'Updated '+upd:'';
+  const nxt=new Date();nxt.setMinutes(27,0,0);if(nxt<=new Date())nxt.setHours(nxt.getHours()+1);
+  const nxtTxt=nxt.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+  $('#upd').textContent=(upd?'Updated '+upd+' · ':'')+'next check ~'+nxtTxt;
   [...new Set(listings.map(l=>l.area).filter(Boolean))].sort().forEach(a=>{
     const o=document.createElement('option');o.value=a;o.textContent=a;$('#area').appendChild(o);
   });
