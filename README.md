@@ -11,11 +11,13 @@ Live: https://rental-house-search.vercel.app
 Repo: https://github.com/anshmodi27/rental-house-search
 
 ## Files
-- `index.html` — card-based board (1 column mobile, 2–3 desktop), dark/light
-  mode toggle persisted in localStorage, BHK pills, search, area/sort
-  (budget/newest/nearest), owner/family toggles, tap a card for costs
-  (deposit/brokerage/maintenance/pay-at-start) and Call/Source/Map actions,
-  near-misses collapsed at the bottom
+- `index.html` — compact card board, dark/light toggle, List / Grid-1 /
+  Grid-2 view toggle (persisted), BHK chips, search, area/sort
+  (budget/newest/nearest), owner/family toggle chips, ★ save homes
+  (persisted in localStorage) with a Saved view and shareable
+  `?saved=<ids>` links, tap a card for costs
+  (deposit/brokerage/maintenance/pay-at-start) and Call/Source/Map/Share
+  actions, near-misses collapsed at the bottom
 - `data.json` — listing data (fresh_listings, excluded_examples, source_notes)
 - `vercel.json` — Vercel static hosting config
 
