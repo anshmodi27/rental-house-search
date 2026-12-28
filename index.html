@@ -92,7 +92,7 @@ input:focus,select:focus{border-color:var(--acc)}
 .viewtgl button+button{border-left:1px solid var(--line)}
 .viewtgl button.on{background:var(--acc);color:var(--acc-ink)}
 .viewtgl svg{width:15px;height:15px;display:block}
-.rcount{color:var(--faint);font-size:11.5px;margin-left:auto;white-space:nowrap}
+.newrow{margin-top:8px}.newlabel{flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--mut)}.added{font-size:11.5px;color:var(--acc);font-weight:650;margin-top:2px}.rcount{color:var(--faint);font-size:11.5px;margin-left:auto;white-space:nowrap}
 
 .statusstrip{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 12px;border:1px solid var(--glass-line);border-radius:12px;background:var(--glass);box-shadow:var(--glass-hi);font-size:12.5px;font-weight:650;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .statusstrip .sdot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.16)}
@@ -315,6 +315,7 @@ body.sheetopen{overflow:hidden}
     </div>
   </div>
 
+  <div class="row newrow"><span class="newlabel">🆕 New</span><div class="scroll" id="newPills" role="tablist" aria-label="New homes filter"></div></div>
   <div class="statusstrip" id="statusStrip" role="status"><span class="sdot"></span><span class="stext" id="statusText">Checking for new homes…</span></div>
   <nav class="pager pager-topbar" id="pagerTop" aria-label="Listings per page"></nav>
   <main class="grid" id="grid" data-view="grid1"></main>
@@ -390,7 +391,7 @@ if(store.get('rent-home-v3','')!=='1'){if(store.get('rent-home-display','')==='T
 let myDisplayName=store.get('rent-home-display','')||'Ansh';if(myDisplayName==='Test')myDisplayName='Ansh';
 let selectedGroupId=store.get('rent-home-selected-group','');
 const joinCodeParam=(new URLSearchParams(location.search).get('join')||'').trim().toUpperCase();
-let listings=[],nearMisses=[],bhk='all',ownerOnly=false,familyOnly=false;
+let listings=[],nearMisses=[],bhk='all',ownerOnly=false,familyOnly=false,newFilter='all',dataGen=null;
 let perPage=Number(store.get('rent-home-perpage',20));if(![10,20,30,50].includes(perPage))perPage=20;
 let page=1;
 let view=store.get('rent-home-view','grid1');if(!['list','grid1','grid2'].includes(view))view='grid1';
@@ -412,6 +413,20 @@ function lid(l){const s=String(l.source_url||l.title||'');let h=5381;for(let i=0
 function dist(l){const k=Object.keys(l).find(x=>x.startsWith('distance'));return k?l[k]:null;}
 function isOwner(l){return /^owner/i.test(String(l.owner_or_broker||''));}
 function age(l){if(!l.posted_at_iso)return '';const d=Math.floor((Date.now()-new Date(l.posted_at_iso))/864e5);return d<=0?'today':d===1?'1d ago':d+'d ago';}
+function istDate(d){return new Date(d.getTime()+19800000);}
+function effTime(l){return l.first_seen_at||l.posted_at_iso||null;}
+function inNew(l){
+ if(newFilter==='all')return true;
+ const gen=dataGen||new Date();
+ if(newFilter==='last'){return !!l.first_seen_at&&new Date(l.first_seen_at)>=new Date(gen-70*60000);}
+ const e=effTime(l);if(!e)return false;const t=new Date(e);
+ if(newFilter==='today'){const a=istDate(t),b=istDate(new Date());return a.getUTCFullYear()===b.getUTCFullYear()&&a.getUTCMonth()===b.getUTCMonth()&&a.getUTCDate()===b.getUTCDate();}
+ if(newFilter==='week'){return t>=new Date(Date.now()-7*864e5);}
+ return true;
+}
+function newCounts(){const keep=newFilter;const c={};['all','last','today','week'].forEach(k=>{newFilter=k;c[k]=listings.filter(inNew).length;});newFilter=keep;return c;}
+function newPills(){const c=newCounts();const el=$('#newPills');if(!el)return;el.innerHTML=[['all','All'],['last','Last hour'],['today','Today'],['week','This week']].map(([v,label])=>'<button type="button" class="chipbtn'+(newFilter===v?' on':'')+'" data-new="'+v+'" role="tab" aria-selected="'+(newFilter===v)+'">'+label+' <span class="c">'+c[v]+'</span></button>').join('');el.querySelectorAll('.chipbtn').forEach(b=>b.onclick=()=>{newFilter=b.dataset.new;page=1;newPills();render();});}
+function addedLabel(l){if(!l.first_seen_at)return '';const t=new Date(l.first_seen_at),mins=Math.max(0,Math.round((Date.now()-t)/60000));const time=t.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'});if(mins<60)return 'Added '+mins+'m ago';const a=istDate(t),b=istDate(new Date());if(a.getUTCDate()===b.getUTCDate()&&a.getUTCMonth()===b.getUTCMonth())return 'Added today '+time;return 'Added '+t.toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'})+' '+time;}
 function title(l){return l.society_locality||l.title||(l.bhk+' BHK · '+l.area);}
 function inAnyGroup(id){for(const m of savedByGroup.values())if(m.has(id))return true;return false;}
 function selectedGroup(){return groups.find(g=>g.id===selectedGroupId)||groups[0]||null;}
@@ -430,7 +445,7 @@ function card(l,ctxGid){
   return '<article class="card" data-id="'+id+'"><div class="media">'+media+(badges?'<div class="badges">'+badges+'</div>':'')
   +'<button type="button" class="star'+(on?' on':'')+'" data-save="'+id+'" aria-label="Save to group" title="Save to…"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" stroke-linejoin="round"/></svg></button></div>'
   +'<div class="body"><div class="rentrow"><div class="rent mono">'+inr(l.rent_inr)+'<small>/mo</small></div></div>'
-  +'<div class="title">'+esc(title(l))+'</div><div class="chips">'+chips+'</div>'
+  +'<div class="title">'+esc(title(l))+'</div>'+(addedLabel(l)?'<div class="added">🆕 '+addedLabel(l)+'</div>':'')+'<div class="chips">'+chips+'</div>'
   +(srow?'<div class="byline">★ by <b>'+esc(srow.added_by_name||'Member')+'</b>'+(srow.note?' · '+esc(srow.note):'')+'</div><div class="voterow"><button type="button" class="vbtn'+(myVote===1?' on':'')+'" data-vote="1" data-vid="'+id+'" data-gid="'+ctxGid+'">❤️ '+loves+'</button><button type="button" class="vbtn'+(myVote===-1?' on':'')+'" data-vote="-1" data-vid="'+id+'" data-gid="'+ctxGid+'">👎 '+downs+'</button></div>':'')
   +'<button class="more" type="button" aria-expanded="false">Costs &amp; contact ▾</button>'
   +'<div class="details"><dl class="kv"><dt>Rent</dt><dd class="mono">'+inr(l.rent_inr)+'/mo</dd><dt>Maintenance</dt><dd class="mono">'+(l.maintenance_inr==null?'Not stated':inr(l.maintenance_inr)+'/mo')+'</dd><dt>Deposit</dt><dd class="mono">'+inr(l.deposit_inr)+'</dd><dt>Brokerage</dt><dd class="mono">'+inr(l.brokerage_inr)+'</dd><dt>Pay at start</dt><dd class="mono">'+inr(l.upfront_total_inr)+'</dd>'
@@ -439,8 +454,8 @@ function card(l,ctxGid){
   +(srow?'<label class="statusrow">Status <select data-status="'+id+'" data-gid="'+ctxGid+'">'+[['shortlisted','Shortlisted'],['visit','Visit planned'],['rejected','Rejected']].map(([v,t])=>'<option value="'+v+'"'+((srow.status||'shortlisted')===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>':'')
   +'<div class="actions">'+(phone?'<a class="act primary" href="tel:+91'+phone+'">Call</a>':'')+(l.source_url?'<a class="act'+(phone?'':' primary')+'" href="'+esc(l.source_url)+'" target="_blank" rel="noopener">Source</a>':'')+'<a class="act" href="'+map+'" target="_blank" rel="noopener">Map</a><button type="button" class="act" data-share="'+id+'">Share</button></div></div></div></article>';
 }
-function filtered(){const q=$('#q').value.trim().toLowerCase(),area=$('#area').value,sort=$('#sort').value;let rows=listings.filter(l=>(bhk==='all'||l.bhk===bhk)&&(!area||l.area===area)&&(!ownerOnly||isOwner(l))&&(!familyOnly||l.family_allowed===true)&&(!q||[l.society_locality,l.title,l.area,l.address_text].filter(Boolean).join(' ').toLowerCase().includes(q)));rows.sort((a,b)=>sort==='newest'?new Date(b.posted_at_iso||0)-new Date(a.posted_at_iso||0):sort==='distance'?(dist(a)??99)-(dist(b)??99):(a.rent_inr??1e9)-(b.rent_inr??1e9));return rows;}
-function isFiltered(){return bhk!=='all'||$('#q').value.trim()||$('#area').value||ownerOnly||familyOnly;}
+function filtered(){const q=$('#q').value.trim().toLowerCase(),area=$('#area').value,sort=$('#sort').value;let rows=listings.filter(l=>inNew(l)&&(bhk==='all'||l.bhk===bhk)&&(!area||l.area===area)&&(!ownerOnly||isOwner(l))&&(!familyOnly||l.family_allowed===true)&&(!q||[l.society_locality,l.title,l.area,l.address_text].filter(Boolean).join(' ').toLowerCase().includes(q)));rows.sort((a,b)=>sort==='newest'?new Date(effTime(b)||0)-new Date(effTime(a)||0):sort==='distance'?(dist(a)??99)-(dist(b)??99):(a.rent_inr??1e9)-(b.rent_inr??1e9));return rows;}
+function isFiltered(){return newFilter!=='all'||bhk!=='all'||$('#q').value.trim()||$('#area').value||ownerOnly||familyOnly;}
 function totalSaved(){const s=new Set();savedByGroup.forEach(m=>m.forEach((_,k)=>s.add(k)));return s.size;}
 function pageNumbers(total){if(total<=7)return Array.from({length:total},(_,i)=>i+1);const keep=new Set([1,2,total-1,total,page-1,page,page+1]);const nums=[...keep].filter(n=>n>=1&&n<=total).sort((a,b)=>a-b);const out=[];let prev=0;nums.forEach(n=>{if(prev&&n-prev>1)out.push('…');out.push(n);prev=n;});return out;}
 function renderPager(total){
@@ -468,13 +483,14 @@ function renderPager(total){
 }
 function scrollToListings(){const g=$('#grid');if(!g)return;const y=g.getBoundingClientRect().top+window.scrollY-96;window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}
 function render(){
+  newPills();
   const rows=filtered();const rc=$('#rcount');if(rc)rc.textContent=isFiltered()?rows.length+' shown':'';
   const pages=Math.max(1,Math.ceil(rows.length/perPage));if(page>pages)page=pages;if(page<1)page=1;
   const pageRows=rows.slice((page-1)*perPage,page*perPage);
   $('#grid').dataset.view=view;$('#savedGrid').dataset.view=view;
   document.querySelectorAll('.viewtgl button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
   $('#savedN').textContent=totalSaved()||'';
-  $('#grid').innerHTML=pageRows.length?pageRows.map(l=>card(l,null)).join(''):'<div class="empty">No homes match these filters.<br>Try clearing search or filters.</div>';
+  $('#grid').innerHTML=pageRows.length?pageRows.map(l=>card(l,null)).join(''):'<div class="empty">'+(newFilter==='last'?'No new homes in the last hourly check.':newFilter==='today'?'No homes added today yet.':newFilter==='week'?'No homes added this week.':'No homes match these filters.')+'<br>Try another New filter or clear search.</div>';
   renderPager(rows.length);
   renderSaved();bindCards();
 }
@@ -510,7 +526,7 @@ function bindCards(){
   document.querySelectorAll('[data-share]').forEach(btn=>btn.onclick=()=>shareUrl(location.origin+location.pathname+'?saved='+btn.dataset.share,'Rent home find — saved home'));
 }
 async function shareUrl(url,text){if(navigator.share){try{await navigator.share({title:'Rent home find',text,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(url);toast('Link copied');}catch(e){openSheet('<h3>Copy link</h3><input class="sheetinput" readonly value="'+esc(url)+'" onclick="this.select()"><div class="sheetbtns"><button type="button" class="abtn" data-close>Close</button></div>');}}
-function pills(){const counts={all:listings.length,1:0,2:0,3:0};listings.forEach(l=>counts[l.bhk]=(counts[l.bhk]||0)+1);$('#pills').innerHTML=[['all','All'],[1,'1 BHK'],[2,'2 BHK'],[3,'3 BHK']].map(([v,label])=>'<button type="button" class="chipbtn'+(bhk===v?' on':'')+'" data-bhk="'+v+'">'+label+' <span class="c">'+counts[v]+'</span></button>').join('');document.querySelectorAll('#pills .chipbtn').forEach(p=>p.onclick=()=>{bhk=p.dataset.bhk==='all'?'all':Number(p.dataset.bhk);page=1;pills();render();});}
+function pills(){const counts={all:listings.length,1:0,2:0,3:0};listings.forEach(l=>counts[l.bhk]=(counts[l.bhk]||0)+1);$('#pills').innerHTML=[['all','All'],[1,'1 BHK'],[2,'2 BHK'],[3,'3 BHK']].map(([v,label])=>'<button type="button" class="chipbtn'+(bhk===v?' on':'')+'" data-bhk="'+v+'">'+label+' <span class="c">'+counts[v]+'</span></button>').join('');document.querySelectorAll('#pills .chipbtn').forEach(p=>p.onclick=()=>{bhk=p.dataset.bhk==='all'?'all':Number(p.dataset.bhk);page=1;pills();newPills();render();});}
 document.querySelectorAll('.viewtgl button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;store.set('rent-home-view',view);render();}));
 function bindToggle(id,get,set){$(id).addEventListener('click',()=>{set(!get());$(id).setAttribute('aria-pressed',get());page=1;render();});}
 bindToggle('#ownerOnly',()=>ownerOnly,v=>ownerOnly=v);bindToggle('#familyOnly',()=>familyOnly,v=>familyOnly=v);
@@ -792,7 +808,7 @@ window.addEventListener('online',updateStatus);window.addEventListener('offline'
 setInterval(updateStatus,30000);updateStatus();
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   listings=d.fresh_listings||[];nearMisses=d.excluded_examples||[];
-  dataGeneratedAt=d.generated_at?new Date(d.generated_at):null;dataError=false;updateStatus();
+  dataGeneratedAt=d.generated_at?new Date(d.generated_at):null;dataGen=dataGeneratedAt;dataError=false;updateStatus();
   $('#upd').textContent=listings.length+' homes · family rentals · Ahmedabad';
   [...new Set(listings.map(l=>l.area).filter(Boolean))].sort().forEach(a=>{const o=document.createElement('option');o.value=a;o.textContent=a;$('#area').appendChild(o);});
   pills();render();
