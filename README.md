@@ -20,6 +20,14 @@ Repo: https://github.com/anshmodi27/rental-house-search
   actions, near-misses collapsed at the bottom
 - `data.json` — listing data (fresh_listings, excluded_examples, source_notes)
 - `vercel.json` — Vercel static hosting config
+- `sw.js` — service worker for Web Push notifications (no offline caching)
+- `push-setup.sql` — Supabase `push_subscriptions` table + RLS. Signed-in
+  users manage only their own rows; an anon `select` policy lets the hourly
+  send script (no user session/service key) read endpoints. Listing
+  endpoints + subscription keys alone cannot send a push — sending requires
+  the VAPID private key, which is never committed to this repo. Enable from
+  Account → Notifications (installed PWA on iPhone); the hourly check sends
+  a push when a genuinely new matching home appears.
 
 ## Deploy on Vercel via GitHub
 1. Push these files to the GitHub repo.

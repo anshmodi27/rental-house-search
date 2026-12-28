@@ -358,6 +358,8 @@ body.sheetopen{overflow:hidden}
         <button class="abtn" id="themeBtn2" type="button">Toggle</button></div>
       <div class="acctrow"><span class="lab">My groups</span><span class="val" id="acctGroups">—</span></div>
       <div class="acctrow"><span class="lab">Saved sync</span><span class="val" id="acctSync">On this device</span></div>
+      <div class="acctrow"><span class="lab">🔔 Notifications<br><span id="notifHint" style="font-size:12px">Get a phone notification when a new matching home appears.</span></span><span class="val" id="notifStatus">Off</span>
+        <button class="abtn primary" id="notifBtn" type="button">Enable notifications</button></div>
     </div>
   </section>
 </div>
@@ -376,6 +378,7 @@ body.sheetopen{overflow:hidden}
 const SUPABASE_URL='https://fyaqzekbnnknqzxupgsd.supabase.co';
 const SUPABASE_KEY='sb_publishable_ONSA8Cv2vp0-E_BZIX6pig_ZRstyg_k';
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const VAPID_PUBLIC_KEY='BGRPbuYEA-wXxLSiiYkTr4qzdC2rIJWS86N6g2NLS2pdQu76XqhO2pcQnZngEbm-7IIAqrhdAKzl_eIJ2cSGJyw';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>n==null?'Not stated':'₹'+Number(n).toLocaleString('en-IN');
@@ -626,6 +629,7 @@ function renderAccount(){
   const dn=$('#displayName');if(dn&&document.activeElement!==dn)dn.value=myDisplayName||'';
   const ag=$('#acctGroups');if(ag)ag.textContent=!sbUser?'Sign in to see groups':(groups.length?groups.map(g=>g.name).join(', '):'No groups yet');
   const as=$('#acctSync');if(as)as.textContent=sbUser?'Cloud synced ✓':'Sign in to save';
+  if(typeof renderNotif==='function')renderNotif();
   syncThemeBtn();
 }
 function syncAuthUI(){
@@ -692,6 +696,75 @@ $('#saveDisplay').addEventListener('click',async()=>{
   if(sb&&sbUser){try{const r=await sb.from('household_members').update({display_name:n}).eq('user_id',sbUser.id);if(r.error)throw r.error;groups.forEach(g=>(g.members||[]).forEach(m=>{if(m.user_id===sbUser.id)m.display_name=n;}));}catch(e){toast('Saved on this device — group update failed');renderGroups();return;}}
   toast('Name saved');renderGroups();
 });
+/* ---- Web Push notifications ---- */
+let swReg=null,pushSub=null;
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function urlB64ToUint8(b64){const pad='='.repeat((4-b64.length%4)%4);const raw=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/'));const out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
+function bufToB64(buf){const bytes=new Uint8Array(buf);let s='';bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+async function initPush(){
+  if(!('serviceWorker' in navigator))return;
+  try{
+    swReg=await navigator.serviceWorker.register('/sw.js');
+    if(pushSupported())pushSub=await swReg.pushManager.getSubscription();
+  }catch(e){/* push unavailable; browsing unaffected */}
+  renderNotif();
+}
+function renderNotif(){
+  const st=$('#notifStatus'),btn=$('#notifBtn'),hint=$('#notifHint');if(!st||!btn)return;
+  btn.disabled=false;
+  if(!pushSupported()){
+    st.textContent='Off';btn.textContent='Enable notifications';
+    if(hint)hint.textContent=isStandalone()?'Notifications are not supported on this device/browser.':'Add this site to your Home Screen first (Share → Add to Home Screen), then open the app to enable notifications.';
+    return;
+  }
+  if(Notification.permission==='denied'){
+    st.textContent='Blocked';btn.textContent='Enable notifications';
+    if(hint)hint.textContent='Notifications are blocked — allow them for this app in your phone Settings, then tap Enable.';
+    return;
+  }
+  if(pushSub&&Notification.permission==='granted'){
+    st.textContent='On ✓';btn.textContent='Disable notifications';btn.classList.remove('primary');
+    if(hint)hint.textContent='New matching homes will notify this device.';
+    return;
+  }
+  st.textContent='Off';btn.textContent='Enable notifications';btn.classList.add('primary');
+  if(hint)hint.textContent=!sbUser?'Sign in first, then enable notifications for new homes.'
+    :(!isStandalone()?'Tip: add to Home Screen and open the app for phone notifications.':'Get a phone notification when a new matching home appears.');
+}
+async function enablePush(){
+  if(!sbUser){toast('Sign in first');openSignInSheet();return;}
+  if(!pushSupported()){toast(isStandalone()?'Notifications not supported here':'Add to Home Screen first, then open the app');renderNotif();return;}
+  const btn=$('#notifBtn');btn.disabled=true;btn.textContent='Enabling…';
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){toast(perm==='denied'?'Notifications blocked in Settings':'Notification permission not given');renderNotif();return;}
+    if(!swReg)swReg=await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+    pushSub=await swReg.pushManager.getSubscription();
+    if(!pushSub)pushSub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8(VAPID_PUBLIC_KEY)});
+    const p256dh=bufToB64(pushSub.getKey('p256dh')),auth=bufToB64(pushSub.getKey('auth'));
+    const {error}=await sb.from('push_subscriptions').upsert(
+      {user_id:sbUser.id,endpoint:pushSub.endpoint,p256dh:p256dh,auth:auth},
+      {onConflict:'endpoint'});
+    if(error)throw error;
+    toast('Notifications on 🔔');
+  }catch(e){toast('Could not enable: '+((e&&e.message)||e));}
+  renderNotif();
+}
+async function disablePush(){
+  const btn=$('#notifBtn');btn.disabled=true;btn.textContent='Disabling…';
+  try{
+    if(pushSub){
+      if(sb&&sbUser)await sb.from('push_subscriptions').delete().eq('endpoint',pushSub.endpoint);
+      await pushSub.unsubscribe();pushSub=null;
+    }
+    toast('Notifications off');
+  }catch(e){toast('Could not disable: '+((e&&e.message)||e));}
+  renderNotif();
+}
+$('#notifBtn').addEventListener('click',()=>{(pushSub&&Notification.permission==='granted')?disablePush():enablePush();});
+initPush();
 let joinSheetShown=false;
 async function onSignedIn(){
   await loadGroups();syncAuthUI();
