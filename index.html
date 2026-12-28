@@ -214,12 +214,11 @@ footer{color:var(--faint);font-size:11.5px;margin-top:22px;text-align:center}
 .panel{margin-top:0;border:1px solid var(--glass-line);border-radius:18px;background:var(--glass);box-shadow:var(--shadow),var(--glass-hi);padding:14px}
 .panel h2{margin:0 0 4px;font-size:16px;letter-spacing:-.01em}
 .panel .sub{color:var(--mut);font-size:12.5px;margin:0 0 10px}
-#view-groups .panel{display:flex;flex-direction:column;justify-content:flex-start;align-content:start;height:auto;min-height:0}
-#view-groups .panel>*{flex:0 0 auto}
-#groupsContent{display:flex;flex-direction:column;justify-content:flex-start;align-content:start;gap:9px;height:auto;min-height:0}
-#groupsContent>*{flex:0 0 auto;margin-top:0;margin-bottom:0}
-#groupsContent .row{margin:0}
-#groupsContent .sub{margin:0}
+#view-groups .panel{display:block;height:auto;min-height:0}
+#groupsContent{display:block;height:auto;min-height:0}
+#groupsContent .row{margin-top:10px}
+#groupsContent .gcard{margin-top:10px}
+#view-saved .panel,#view-account .panel{display:block;height:auto;min-height:0}
 .gcard{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--glass-line);background:var(--glass2);border-radius:14px;padding:11px 12px;margin:0;box-shadow:var(--glass-hi)}
 .gcard .ginfo{flex:1 1 180px;min-width:0}
 .gcard .gname{font-weight:750;font-size:14px;overflow-wrap:anywhere}
