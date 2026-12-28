@@ -1,150 +1,221 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rental — near Silver Oak</title>
-<meta name="description" content="Family rental homes ₹15k–20k near Silver Oak University, Ahmedabad. Last 30 days.">
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rent home find</title>
+<meta name="description" content="Family rental homes ₹15k–20k in Ahmedabad. Last 30 days.">
+<meta name="color-scheme" content="dark light">
+<script>
+(function(){try{var t=localStorage.getItem('rent-home-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
 <style>
-:root{--bg:#0a0e14;--panel:#10161f;--line:#1e293b;--ink:#e2e8f0;--mut:#7d8aa0;--acc:#22d3ee;--grn:#34d399;--amb:#fbbf24}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{
+  --bg:#080b10;--bg2:#0c1118;--card:#101722;--card2:#131c29;--line:#1e2a3a;--line2:#2a3a4f;
+  --ink:#e8eef6;--mut:#8b9bb0;--faint:#5f7089;--acc:#22d3ee;--acc-ink:#04222b;--acc-soft:rgba(34,211,238,.12);
+  --grn:#34d399;--grn-soft:rgba(52,211,153,.13);--amb:#fbbf24;--amb-soft:rgba(251,191,36,.13);
+  --shadow:0 10px 30px rgba(0,0,0,.35);--bar:rgba(8,11,16,.88);--ph1:#16202e;--ph2:#0e1622;
+}
+html[data-theme="light"]{
+  --bg:#f4f6f9;--bg2:#eef2f6;--card:#ffffff;--card2:#f8fafc;--line:#dde4ec;--line2:#c8d3e0;
+  --ink:#12202f;--mut:#5b6b7e;--faint:#8494a8;--acc:#0891b2;--acc-ink:#ffffff;--acc-soft:rgba(8,145,178,.10);
+  --grn:#059669;--grn-soft:rgba(5,150,105,.10);--amb:#b45309;--amb-soft:rgba(217,119,6,.12);
+  --shadow:0 8px 24px rgba(18,32,47,.08);--bar:rgba(244,246,249,.9);--ph1:#e6edf4;--ph2:#d7e2ec;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%}
+body{background:radial-gradient(900px 420px at 85% -120px,var(--acc-soft),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.wrap{max-width:820px;margin:0 auto;padding:0 16px 64px}
-header{padding:28px 0 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
-h1{font-size:20px;margin:0;font-weight:650}h1 .dot{color:var(--acc)}
-.sub{color:var(--mut);font-size:13px}
-.bar{position:sticky;top:0;background:rgba(10,14,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 0;z-index:5}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 16px 56px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:26px 0 4px}
+h1{font-size:28px;line-height:1.1;margin:0;font-weight:750;letter-spacing:-.02em}
+h1 .dot{color:var(--acc)}
+.sub{color:var(--mut);font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+.theme-btn{flex:0 0 auto;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:18px;box-shadow:var(--shadow)}
+.theme-btn:active{transform:scale(.96)}
+.bar{position:sticky;top:0;z-index:20;background:var(--bar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);margin:14px -16px 0;padding:12px 16px;border-bottom:1px solid var(--line)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.pill{border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
-.pill.on{color:#06202a;background:var(--acc);border-color:var(--acc);font-weight:650}
-input[type=search],select{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;outline:none}
-input[type=search]{flex:1;min-width:140px}input:focus,select:focus{border-color:var(--acc)}
-.chk{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:13px;cursor:pointer}
-.meta{color:var(--mut);font-size:12.5px;padding:14px 2px 4px}
-.list{border-top:1px solid var(--line);margin-top:8px}
-.item{border-bottom:1px solid var(--line)}
-.head{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;color:inherit;padding:14px 2px;cursor:pointer;font:inherit}
-.thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--panel);flex:none}
-.thumb.ph{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;border:1px solid var(--line)}
-.main{flex:1;min-width:0}
-.rent{font-size:17px;font-weight:700}.rent small{color:var(--mut);font-weight:400;font-size:12px}
-.ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dim{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tags{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
-.tag{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
-.tag.owner{color:var(--grn);border-color:#14532d}.tag.fresh{color:var(--acc);border-color:#155e75}
-.tag.warn{color:var(--amb);border-color:#713f12}
-.det{display:none;padding:2px 2px 18px 70px;color:var(--mut);font-size:13.5px}
-.item.open .det{display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 18px;margin:8px 0}
-.grid b{color:var(--ink);font-weight:600;display:block;font-size:14px}
-.grid span{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-.det img.big{max-width:100%;border-radius:12px;margin:8px 0}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.acts a{border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:999px;padding:8px 16px;font-size:13px}
-.acts a.pri{background:var(--acc);color:#06202a;border-color:var(--acc);font-weight:650}
-details{margin-top:28px;color:var(--mut);font-size:13px}summary{cursor:pointer;padding:8px 0}
-details li{margin:6px 0}details a{color:var(--acc)}
-.empty{padding:48px 0;text-align:center;color:var(--mut)}
-footer{color:var(--mut);font-size:12px;margin-top:36px;line-height:1.7}
-@media(max-width:560px){.det{padding-left:2px}.tags{display:none}.thumb{width:48px;height:48px}}
-</style></head><body><div class="wrap">
-<header>
-  <h1>rental<span class="dot">.</span>near silver oak</h1>
-  <span class="sub mono" id="count">loading…</span>
-  <span class="sub" id="updated"></span>
-</header>
-<div class="bar">
-  <div class="row" id="bhk"></div>
-  <div class="row" style="margin-top:8px">
-    <input type="search" id="q" placeholder="Search society / area…">
-    <select id="area"><option value="">All areas</option></select>
-    <select id="sort"><option value="rent">Budget ↑</option><option value="new">Newest</option><option value="dist">Nearest</option></select>
-    <label class="chk"><input type="checkbox" id="owner"> Owner only</label>
-    <label class="chk"><input type="checkbox" id="fam"> Family ✓</label>
+.row+.row{margin-top:8px}
+.pill{min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:0 16px;font-size:13.5px;font-weight:600;cursor:pointer}
+.pill.on{color:var(--acc-ink);background:var(--acc);border-color:var(--acc)}
+input[type=search],select{min-height:44px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:0 14px;font-size:14px;outline:none;max-width:100%}
+input[type=search]{flex:1 1 160px}
+select{flex:1 1 130px}
+input:focus,select:focus{border-color:var(--acc)}
+.chk{min-height:44px;display:inline-flex;gap:7px;align-items:center;color:var(--mut);font-size:13.5px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px}
+.chk input{width:17px;height:17px;accent-color:var(--acc);margin:0}
+.count{color:var(--faint);font-size:12.5px;margin:16px 2px 12px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px;width:100%}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}h1{font-size:34px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;width:100%}
+.media{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--ph1),var(--ph2));overflow:hidden}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--faint)}
+.ph b{font-size:30px;font-weight:750;letter-spacing:-.02em;color:var(--mut)}
+.ph span{display:block;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+.badges{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.badge{font-size:11px;font-weight:700;letter-spacing:.02em;padding:4px 9px;border-radius:999px;background:var(--card);color:var(--mut);border:1px solid var(--line)}
+.badge.fresh{color:var(--acc);background:var(--acc-soft);border-color:transparent}
+.badge.owner{color:var(--grn);background:var(--grn-soft);border-color:transparent}
+.badge.fam{color:var(--amb);background:var(--amb-soft);border-color:transparent}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:9px;flex:1}
+.rent{font-size:24px;font-weight:780;letter-spacing:-.02em;line-height:1}
+.rent small{font-size:13px;color:var(--mut);font-weight:600}
+.title{font-size:15.5px;font-weight:650;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;color:var(--mut);border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:4px 10px;overflow-wrap:anywhere}
+.more{min-height:44px;margin-top:auto;border:1px solid var(--line);background:transparent;color:var(--acc);border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;width:100%}
+.details{display:none;border-top:1px solid var(--line);padding-top:12px}
+.card.open .details{display:block}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:13.5px}
+.kv dt{color:var(--mut)}
+.kv dd{margin:0;font-weight:650;text-align:right;overflow-wrap:anywhere}
+.note{color:var(--mut);font-size:12.5px;margin-top:10px;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.act{flex:1 1 84px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:700;padding:0 10px;text-align:center}
+.act.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.empty{border:1px dashed var(--line2);border-radius:20px;padding:36px 20px;text-align:center;color:var(--mut)}
+details.near{margin-top:28px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:4px 16px}
+details.near summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:14px}
+.near-item{border-top:1px solid var(--line);padding:11px 0;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.near-item a{color:var(--acc)}
+footer{color:var(--faint);font-size:12px;margin-top:28px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Rent home find<span class="dot">.</span></h1>
+      <div class="sub" id="sub">Loading homes…</div>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle dark and light mode" title="Dark / light">◐</button>
+  </header>
+
+  <div class="bar">
+    <div class="row" id="pills" role="tablist" aria-label="BHK filter"></div>
+    <div class="row">
+      <input type="search" id="q" placeholder="Search society / area…" aria-label="Search society or area">
+      <select id="area" aria-label="Area"><option value="">All areas</option></select>
+      <select id="sort" aria-label="Sort">
+        <option value="budget">Budget ↑</option>
+        <option value="newest">Newest</option>
+        <option value="distance">Nearest</option>
+      </select>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="ownerOnly"> Owner only</label>
+      <label class="chk"><input type="checkbox" id="familyOnly"> Family ✓</label>
+    </div>
   </div>
+
+  <div class="count" id="count"></div>
+  <main class="grid" id="grid"></main>
+  <div id="near"></div>
+  <footer>₹15k–20k · 1–3 BHK · family homes · last 30 days · refreshed hourly</footer>
 </div>
-<div class="meta" id="meta"></div>
-<div class="list" id="list"></div>
-<div class="empty" id="empty" hidden>No homes match. Clear a filter.</div>
-<details id="near"><summary>Near misses — why excluded</summary><ul id="nearList"></ul></details>
-<footer>
-  ₹15,000–₹20,000 · 1–3 BHK · family · Gota, Sola Bhagwat, Chharodi, Vaishno Devi, Jagatpur, Chandlodiya + nearby ~5 km of Silver Oak University · no Ghatlodiya · last 30 days.<br>
-  Distances are area-level approx — verify the exact pin. “Not stated” means the post didn't say; ask on the call. iPhone: Share → Add to Home Screen.
-</footer>
-</div>
+
 <script>
 const $=s=>document.querySelector(s);
-const inr=n=>n==null?'Not stated':'₹'+Number(n).toLocaleString('en-IN');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let DATA=[],bhkF=0;
-function age(iso){const d=(Date.now()-new Date(iso))/864e5;if(d<1)return'today';if(d<2)return'1d ago';return Math.floor(d)+'d ago'}
-const isOwner=x=>String(x.owner_or_broker||'').toLowerCase().startsWith('owner');
-const isBroker=x=>{const s=String(x.owner_or_broker||'').toLowerCase();return s.includes('broker')||s.includes('dealer')};
-const famYes=x=>x.family_allowed===true;
-const phone=x=>{const m=String(x.contact_phone||'').match(/\d{10}/);return m?m[0]:null};
-function render(){
-  const q=$('#q').value.toLowerCase(),area=$('#area').value,sort=$('#sort').value;
-  let rows=DATA.filter(x=>(!bhkF||x.bhk===bhkF)&&(!area||x.area===area)
-    &&(!$('#owner').checked||isOwner(x))&&(!$('#fam').checked||famYes(x))
-    &&(!q||(x.title+' '+(x.society_locality||'')+' '+x.area+' '+(x.address_text||'')).toLowerCase().includes(q)));
-  rows.sort((a,b)=>sort==='new'?new Date(b.posted_at_iso)-new Date(a.posted_at_iso)
-    :sort==='dist'?(a.distance_to_silver_oak_km_approx??99)-(b.distance_to_silver_oak_km_approx??99)
-    :a.rent_inr-b.rent_inr);
-  $('#meta').textContent=rows.length+' of '+DATA.length+' homes · tap a row for costs & contact';
-  $('#empty').hidden=rows.length>0;
-  $('#list').innerHTML=rows.map(x=>{
-    const ph=phone(x),fresh=(Date.now()-new Date(x.posted_at_iso))<48*36e5;
-    const direct=x.photo_url&&!x.photo_url.includes('facebook.com/photo');
-    const img=direct?`<img class="thumb" loading="lazy" src="${esc(x.photo_url)}" alt="">`
-      :`<span class="thumb ph mono">${x.bhk}BHK</span>`;
-    const map='https://www.google.com/maps/search/'+encodeURIComponent((x.society_locality||x.area)+', '+(x.address_text||x.area+', Ahmedabad'));
-    return `<div class="item"><button class="head" onclick="this.parentNode.classList.toggle('open')">
-      ${img}<span class="main">
-        <span class="rent mono">${inr(x.rent_inr)}<small>/mo</small></span>
-        <span class="ttl"> · ${esc(x.society_locality||x.title)}</span>
-        <div class="dim">${x.bhk} BHK · ${esc(x.area)}${x.distance_to_silver_oak_km_approx!=null?' · ~'+x.distance_to_silver_oak_km_approx+' km':''} · ${age(x.posted_at_iso)}${x.furnishing?' · '+esc(x.furnishing):''}</div>
-      </span><span class="tags">
-        ${fresh?'<span class="tag fresh">fresh</span>':''}
-        ${isOwner(x)?'<span class="tag owner">owner</span>':isBroker(x)?'<span class="tag">broker</span>':'<span class="tag">owner?</span>'}
-        ${famYes(x)?'<span class="tag owner">family ✓</span>':'<span class="tag warn">family?</span>'}
-      </span></button>
-      <div class="det">
-        <div>${esc(x.title)}</div>
-        <div class="dim" style="white-space:normal">${esc(x.address_text||'')}</div>
-        ${direct?`<img class="big" loading="lazy" src="${esc(x.photo_url)}" alt="">`:''}
-        <div class="grid">
-          <div><span>Rent</span><b class="mono">${inr(x.rent_inr)}</b></div>
-          <div><span>Maintenance</span><b class="mono">${inr(x.maintenance_inr)}</b></div>
-          <div><span>Deposit</span><b class="mono">${inr(x.deposit_inr)}</b></div>
-          <div><span>Brokerage</span><b class="mono">${inr(x.brokerage_inr)}</b></div>
-          <div><span>Pay at start</span><b class="mono">${inr(x.upfront_total_inr)}</b></div>
-          <div><span>Posted</span><b>${esc(x.posted_at_text||age(x.posted_at_iso))}</b></div>
-          <div><span>Floor / lift</span><b>${esc(x.floor_lift||'Not stated')}</b></div>
-          <div><span>Availability</span><b>${esc(x.availability||'Not stated')}</b></div>
-          <div><span>Contact</span><b>${esc(x.contact_name||'On source')}${ph?' · '+ph:''}</b></div>
-          <div><span>Source</span><b>${esc(x.source_name||'')}</b></div>
-        </div>
-        ${x.upfront_note?`<div>${esc(x.upfront_note)}</div>`:''}
-        ${x.locality_notes?`<div>${esc(x.locality_notes)}</div>`:''}
-        <div class="acts">
-          ${ph?`<a class="pri" href="tel:+91${ph}">Call ${ph}</a>`:''}
-          <a href="${esc(x.source_url)}" target="_blank" rel="noopener">${ph?'Source':'Contact on source'}</a>
-          ${x.photo_url&&x.photo_url.includes('facebook.com/photo')?`<a href="${esc(x.photo_url)}" target="_blank" rel="noopener">Photos</a>`:''}
-          <a href="${map}" target="_blank" rel="noopener">Map</a>
-        </div>
-      </div></div>`}).join('');
+const inr=n=>n==null?'Not stated':'₹'+Number(n).toLocaleString('en-IN');
+let listings=[],nearMisses=[],bhk='all';
+
+function syncThemeBtn(){const t=document.documentElement.dataset.theme;$('#themeBtn').textContent=t==='dark'?'☀':'☾';$('#themeBtn').setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode');}
+$('#themeBtn').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('rent-home-theme',t);}catch(e){}syncThemeBtn();});
+syncThemeBtn();
+
+function dist(l){const k=Object.keys(l).find(x=>x.startsWith('distance'));return k?l[k]:null;}
+function isOwner(l){return /^owner/i.test(String(l.owner_or_broker||''));}
+function age(l){if(!l.posted_at_iso)return l.posted_at_text||'';const d=Math.floor((Date.now()-new Date(l.posted_at_iso))/864e5);if(d<=0)return 'today';if(d===1)return '1d ago';return d+'d ago';}
+function title(l){return l.society_locality||l.title||(l.bhk+' BHK · '+l.area);}
+
+function card(l){
+  const d=dist(l),phone=l.contact_phone?String(l.contact_phone).replace(/\D/g,'').slice(-10):'';
+  const map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([l.society_locality,l.address_text,l.area,'Ahmedabad'].filter(Boolean).join(', '));
+  const badges=[
+    l.fresh_48h?'<span class="badge fresh">● Fresh &lt;48h</span>':'',
+    isOwner(l)?'<span class="badge owner">Direct owner</span>':'<span class="badge">'+esc(/broker/i.test(l.owner_or_broker||'')?'Broker':'Owner / broker ?')+'</span>',
+    l.family_allowed===true?'<span class="badge fam">Family ✓</span>':'<span class="badge">Family ?</span>'
+  ].join('');
+  const chips=[l.bhk+' BHK',l.area,d!=null?'~'+d+' km':'',age(l),l.furnishing].filter(Boolean).map(c=>'<span class="chip">'+esc(c)+'</span>').join('');
+  const media=l.photo_url
+    ?'<div class="ph"><div><b>'+l.bhk+' BHK</b><span>'+esc(l.area||'')+'</span></div></div><img src="'+esc(l.photo_url)+'" alt="" loading="lazy" onerror="this.remove()">'
+    :'<div class="ph"><div><b>'+l.bhk+' BHK</b><span>'+esc(l.area||'')+'</span></div></div>';
+  return '<article class="card">'
+    +'<div class="media">'+media+'<div class="badges">'+badges+'</div></div>'
+    +'<div class="body">'
+    +'<div class="rent mono">'+inr(l.rent_inr)+'<small>/mo</small></div>'
+    +'<div class="title">'+esc(title(l))+'</div>'
+    +'<div class="chips">'+chips+'</div>'
+    +'<button class="more" type="button" aria-expanded="false">Costs &amp; contact ▾</button>'
+    +'<div class="details"><dl class="kv">'
+    +'<dt>Rent</dt><dd class="mono">'+inr(l.rent_inr)+'/mo</dd>'
+    +'<dt>Maintenance</dt><dd class="mono">'+(l.maintenance_inr==null?'Not stated':inr(l.maintenance_inr)+'/mo')+'</dd>'
+    +'<dt>Deposit</dt><dd class="mono">'+inr(l.deposit_inr)+'</dd>'
+    +'<dt>Brokerage</dt><dd class="mono">'+inr(l.brokerage_inr)+'</dd>'
+    +'<dt>Pay at start</dt><dd class="mono">'+inr(l.upfront_total_inr)+'</dd>'
+    +(l.floor_lift?'<dt>Floor / lift</dt><dd>'+esc(l.floor_lift)+'</dd>':'')
+    +(l.availability?'<dt>Available</dt><dd>'+esc(l.availability)+'</dd>':'')
+    +(l.contact_name?'<dt>Contact</dt><dd>'+esc(l.contact_name)+'</dd>':'')
+    +'<dt>Source</dt><dd>'+esc(l.source_name||'Listing')+'</dd>'
+    +'</dl>'
+    +(l.address_text?'<div class="note">📍 '+esc(l.address_text)+'</div>':'')
+    +(l.upfront_note?'<div class="note">'+esc(l.upfront_note)+'</div>':'')
+    +'<div class="actions">'
+    +(phone?'<a class="act primary" href="tel:+91'+phone+'">Call</a>':'')
+    +(l.source_url?'<a class="act'+(phone?'':' primary')+'" href="'+esc(l.source_url)+'" target="_blank" rel="noopener">Source</a>':'')
+    +'<a class="act" href="'+map+'" target="_blank" rel="noopener">Map</a>'
+    +'</div></div></div></article>';
 }
-fetch('data.json').then(r=>r.json()).then(d=>{
-  DATA=d.fresh_listings||[];
-  const c={0:DATA.length,1:0,2:0,3:0};DATA.forEach(x=>c[x.bhk]++);
-  $('#count').textContent=DATA.length+' homes · 1BHK '+c[1]+' · 2BHK '+c[2]+' · 3BHK '+c[3];
-  $('#updated').textContent='updated '+new Date(d.generated_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
-  $('#bhk').innerHTML=[0,1,2,3].map(b=>`<button class="pill${b===0?' on':''}" data-b="${b}">${b===0?'All':b+' BHK'} <span class="mono">${c[b]}</span></button>`).join('');
-  document.querySelectorAll('#bhk .pill').forEach(p=>p.onclick=()=>{bhkF=+p.dataset.b;document.querySelectorAll('#bhk .pill').forEach(x=>x.classList.toggle('on',x===p));render()});
-  [...new Set(DATA.map(x=>x.area))].sort().forEach(a=>{const o=document.createElement('option');o.value=o.textContent=a;$('#area').append(o)});
-  const nm=(d.excluded_examples||[]).slice(0,20);
-  $('#near').querySelector('summary').textContent='Near misses — why excluded ('+(d.excluded_examples||[]).length+')';
-  $('#nearList').innerHTML=nm.map(e=>`<li>${esc(e.title)} — ${esc(e.reason||'')} ${e.source_url?`<a href="${esc(e.source_url)}" target="_blank" rel="noopener">source</a>`:''}</li>`).join('');
-  ['q','area','sort','owner','fam'].forEach(id=>$('#'+id).addEventListener('input',render));
-  render();
-}).catch(()=>{$('#count').textContent='failed to load data.json'});
-</script></body></html>
+
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),area=$('#area').value,sort=$('#sort').value;
+  let rows=listings.filter(l=>
+    (bhk==='all'||l.bhk===bhk)&&
+    (!area||l.area===area)&&
+    (!$('#ownerOnly').checked||isOwner(l))&&
+    (!$('#familyOnly').checked||l.family_allowed===true)&&
+    (!q||[l.society_locality,l.title,l.area,l.address_text].filter(Boolean).join(' ').toLowerCase().includes(q))
+  );
+  rows.sort((a,b)=>sort==='newest'?new Date(b.posted_at_iso||0)-new Date(a.posted_at_iso||0)
+    :sort==='distance'?(dist(a)??99)-(dist(b)??99)
+    :(a.rent_inr??1e9)-(b.rent_inr??1e9));
+  $('#count').textContent=rows.length+' of '+listings.length+' homes · tap a card for costs & contact';
+  $('#grid').innerHTML=rows.length?rows.map(card).join(''):'<div class="empty">No homes match these filters.<br>Try clearing search or filters.</div>';
+  document.querySelectorAll('.more').forEach(btn=>btn.addEventListener('click',()=>{
+    const c=btn.closest('.card'),open=c.classList.toggle('open');
+    btn.setAttribute('aria-expanded',open);btn.innerHTML=open?'Hide details ▴':'Costs &amp; contact ▾';
+  }));
+}
+
+function pills(){
+  const counts={all:listings.length,1:0,2:0,3:0};
+  listings.forEach(l=>counts[l.bhk]=(counts[l.bhk]||0)+1);
+  $('#pills').innerHTML=[['all','All'],[1,'1 BHK'],[2,'2 BHK'],[3,'3 BHK']]
+    .map(([v,label])=>'<button type="button" class="pill'+(bhk===v?' on':'')+'" data-bhk="'+v+'">'+label+' '+counts[v]+'</button>').join('');
+  document.querySelectorAll('#pills .pill').forEach(p=>p.addEventListener('click',()=>{bhk=p.dataset.bhk==='all'?'all':Number(p.dataset.bhk);pills();render();}));
+}
+
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  listings=d.fresh_listings||[];nearMisses=d.excluded_examples||[];
+  const c={1:0,2:0,3:0};listings.forEach(l=>c[l.bhk]++);
+  const upd=d.generated_at?new Date(d.generated_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+  $('#sub').textContent=listings.length+' homes · 1 BHK '+c[1]+' · 2 BHK '+c[2]+' · 3 BHK '+c[3]+(upd?' · updated '+upd:'');
+  [...new Set(listings.map(l=>l.area).filter(Boolean))].sort().forEach(a=>{
+    const o=document.createElement('option');o.value=a;o.textContent=a;$('#area').appendChild(o);
+  });
+  pills();render();
+  if(nearMisses.length){
+    $('#near').innerHTML='<details class="near"><summary>Near misses — why excluded ('+nearMisses.length+')</summary>'
+      +nearMisses.map(n=>'<div class="near-item"><b>'+esc(n.title||'')+'</b><br>'+esc(n.reason||'')
+      +(n.source_url?' · <a href="'+esc(n.source_url)+'" target="_blank" rel="noopener">source</a>':'')+'</div>').join('')
+      +'</details>';
+  }
+}).catch(()=>{$('#sub').textContent='Could not load homes — pull to refresh.';});
+
+['q','area','sort','ownerOnly','familyOnly'].forEach(id=>$('#'+id).addEventListener('input',render));
+</script>
+</body>
+</html>
