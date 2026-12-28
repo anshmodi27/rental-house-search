@@ -269,6 +269,10 @@ footer{color:var(--faint);font-size:11.5px;margin-top:22px;text-align:center}
 .sheetnew{display:flex;gap:7px;margin-top:10px}.sheetnew .sheetinput{margin-top:0;flex:1}.sheetnew .abtn{flex:0 0 auto}
 .sheetbtns{display:flex;gap:8px;margin-top:14px}.sheetbtns .abtn{flex:1;min-height:44px}
 .sheeterr{display:none;color:#f87171;font-size:12.5px;font-weight:650;margin-top:9px}
+.otpinput{text-align:center;font-size:22px;font-weight:800;letter-spacing:10px;min-height:54px}
+.sheetnote{color:var(--mut);font-size:12.5px;margin-top:10px;text-align:center}
+.linkbtn{background:none;border:0;color:var(--acc);font-size:13px;font-weight:750;cursor:pointer;padding:6px 4px}
+.linkbtn:disabled{opacity:.5}
 .abtn.danger{background:#dc2626;border-color:#dc2626;color:#fff}
 .abtn.danger-o{color:#f87171}
 body.sheetopen{overflow:hidden}
@@ -341,10 +345,9 @@ body.sheetopen{overflow:hidden}
   <section class="view" id="view-account" aria-label="Account">
     <div class="panel">
       <h2>👤 Account</h2>
-      <p class="sub">Sign in to save homes into your groups. Listings are public — no sign-in needed to browse.</p>
+      <p class="sub">Sign in with a 6-digit email code to save homes into your groups. Listings are public — no sign-in needed to browse.</p>
       <div class="authbar" id="authbar">
         <span class="who" id="authWho">Sign in to sync saved homes across devices</span>
-        <input type="email" id="authEmail" placeholder="you@email.com" autocomplete="email" hidden>
         <button class="abtn primary" id="authBtn" type="button">Sign in</button>
         <button class="abtn" id="signOutBtn" type="button" hidden>Sign out</button>
       </div>
@@ -478,7 +481,7 @@ function renderSaved(){
   $('#syncStatus').textContent=sbUser?'Cloud synced ✓':'Sign in to save';
   const sw=$('#savedSwitch');
   if(sharedSet.size){sw.innerHTML='';}
-  else if(!sbUser){sw.innerHTML='<button type="button" class="chipbtn" id="swSignIn">Sign in to save homes</button>';const b=$('#swSignIn');if(b)b.addEventListener('click',()=>goView('account'));}
+  else if(!sbUser){sw.innerHTML='<button type="button" class="chipbtn" id="swSignIn">Sign in to save homes</button>';const b=$('#swSignIn');if(b)b.addEventListener('click',()=>openSignInSheet());}
   else{
     sw.innerHTML=groups.map(x=>'<button type="button" class="chipbtn'+(g&&g.id===x.id?' on':'')+'" data-sgroup="'+x.id+'">👫 '+esc(x.name)+' <span class="c">'+(savedByGroup.get(x.id)?savedByGroup.get(x.id).size:0)+'</span></button>').join('')
       +'<button type="button" class="chipbtn" id="swNew">+ New group</button>';
@@ -519,7 +522,7 @@ $('#sheetBg').addEventListener('click',closeSheet);
 function sheetErr(msg){const e=$('#sheetErr');if(e){e.textContent=msg;e.style.display=msg?'block':'none';}}
 function openSaveSheet(id){
   sheetListingId=id;
-  if(!sbUser){openSheet('<h3>Save this home</h3><p class="sub">Saved homes live in your groups, so sign in first — then choose a group like “Home hunt”.</p><div class="sheetbtns"><button type="button" class="abtn" data-close>Cancel</button><button type="button" class="abtn primary" id="sheetSignIn">Sign in</button></div>');$('#sheetSignIn').onclick=()=>{closeSheet();goView('account');};return;}
+  if(!sbUser){openSheet('<h3>Save this home</h3><p class="sub">Saved homes live in your groups, so sign in first — then choose a group like “Home hunt”.</p><div class="sheetbtns"><button type="button" class="abtn" data-close>Cancel</button><button type="button" class="abtn primary" id="sheetSignIn">Sign in</button></div>');$('#sheetSignIn').onclick=()=>openSignInSheet();;return;}
   const rows=groups.map(g=>{const has=savedByGroup.get(g.id)&&savedByGroup.get(g.id).has(id);return '<button type="button" class="sheetrow" data-togglegroup="'+g.id+'"><span>👫 '+esc(g.name)+'</span><span class="check">'+(has?'✓':'')+'</span></button>';}).join('');
   openSheet('<h3>Save to…</h3>'+(groups.length?rows:'<p class="sub">No groups yet — create your first, e.g. Home hunt.</p>')
     +'<div class="sheetnew"><input class="sheetinput" id="newGroupName" placeholder="New group name (e.g. Home hunt)"><button type="button" class="abtn primary" id="sheetCreateSave">Create + save</button></div>'
@@ -594,7 +597,7 @@ function renderGroups(){
   if(!sbUser){
     el.innerHTML=(joinCodeParam?'<p class="sub">👫 You were invited to a group (code <code>'+esc(joinCodeParam)+'</code>). Sign in first, then join.</p>':'')
       +'<p class="sub">Sign in to create groups — purpose buckets like “Home hunt” — and save homes into them.</p><button type="button" class="abtn primary" id="gSignIn">Sign in</button>';
-    const b=$('#gSignIn');if(b)b.onclick=()=>goView('account');return;
+    const b=$('#gSignIn');if(b)b.onclick=()=>openSignInSheet();return;
   }
   let html='<div class="row flexwrap"><button type="button" class="abtn primary" id="hhCreate">+ Create group</button><button type="button" class="abtn" id="hhJoin">Join with code</button></div>';
   if(!groups.length)html+='<p class="sub" style="margin-top:10px">No groups yet. Create “Home hunt” for your own hunt, another group for anything else.</p>';
@@ -626,23 +629,62 @@ function renderAccount(){
   syncThemeBtn();
 }
 function syncAuthUI(){
-  const who=$('#authWho'),btn=$('#authBtn'),out=$('#signOutBtn'),email=$('#authEmail');
-  if(sbUser){who.textContent='☁ '+(sbUser.email||'Signed in');btn.hidden=true;email.hidden=true;out.hidden=false;}
+  const who=$('#authWho'),btn=$('#authBtn'),out=$('#signOutBtn');
+  if(sbUser){who.textContent='☁ '+(sbUser.email||'Signed in');btn.hidden=true;out.hidden=false;}
   else{who.textContent='Sign in to save homes into your groups';btn.hidden=false;out.hidden=true;}
   renderGroups();renderAccount();render();
 }
-$('#authBtn').addEventListener('click',async()=>{
-  const email=$('#authEmail');
-  if(email.hidden){email.hidden=false;email.focus();$('#authBtn').textContent='Send magic link';return;}
-  const addr=email.value.trim();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)){toast('Enter a valid email');email.focus();return;}
-  if(!sb){toast('Sync unavailable offline');return;}
-  $('#authBtn').disabled=true;$('#authBtn').textContent='Sending…';
-  const {error}=await sb.auth.signInWithOtp({email:addr,options:{emailRedirectTo:location.origin+location.pathname+(joinCodeParam?'?join='+joinCodeParam:'')}});
-  $('#authBtn').disabled=false;$('#authBtn').textContent='Send magic link';
-  toast(error?('Could not send link: '+error.message):'Magic link sent — check your email ✉');
-});
-$('#authEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('#authBtn').click();});
+function openSignInSheet(prefill){
+  if(sbUser){toast('Already signed in');return;}
+  openSheet('<h3>Sign in</h3><p class="sub">We’ll email you a 6-digit code — no password, and it works inside the app too.</p>'
+    +'<input class="sheetinput" id="otpEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" value="'+esc(prefill||'')+'">'
+    +'<div class="sheeterr" id="sheetErr"></div>'
+    +'<div class="sheetbtns"><button type="button" class="abtn" data-close>Cancel</button><button type="button" class="abtn primary" id="otpSend">Send code</button></div>');
+  const send=async()=>{
+    const addr=$('#otpEmail').value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)){sheetErr('Enter a valid email');$('#otpEmail').focus();return;}
+    if(!sb){sheetErr('Sign-in unavailable offline — check connection');return;}
+    const btn=$('#otpSend');btn.disabled=true;btn.textContent='Sending…';sheetErr('');
+    try{
+      const {error}=await sb.auth.signInWithOtp({email:addr,options:{shouldCreateUser:true}});
+      if(error)throw error;
+      openOtpStep(addr);
+    }catch(e){btn.disabled=false;btn.textContent='Send code';sheetErr('Could not send code: '+((e&&e.message)||e));}
+  };
+  $('#otpSend').onclick=send;
+  $('#otpEmail').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+}
+function openOtpStep(addr){
+  openSheet('<h3>Enter code</h3><p class="sub">We sent a 6-digit code to <b>'+esc(addr)+'</b>. Enter it here to sign in.</p>'
+    +'<input class="sheetinput otpinput" id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="••••••" aria-label="6-digit code">'
+    +'<div class="sheeterr" id="sheetErr"></div>'
+    +'<div class="sheetbtns"><button type="button" class="abtn" id="otpBack">Change email</button><button type="button" class="abtn primary" id="otpVerify">Verify</button></div>'
+    +'<div class="sheetnote">Didn’t get it? <button type="button" class="linkbtn" id="otpResend">Resend code</button></div>');
+  const verify=async()=>{
+    const token=$('#otpCode').value.replace(/\D/g,'');
+    if(token.length!==6){sheetErr('Enter the 6-digit code from your email');$('#otpCode').focus();return;}
+    if(!sb){sheetErr('Sign-in unavailable offline — check connection');return;}
+    const btn=$('#otpVerify');btn.disabled=true;btn.textContent='Verifying…';sheetErr('');
+    try{
+      const {error}=await sb.auth.verifyOtp({email:addr,token:token,type:'email'});
+      if(error)throw error;
+      closeSheet();toast('Signed in ✓');
+    }catch(e){btn.disabled=false;btn.textContent='Verify';sheetErr(/expired|invalid|token/i.test((e&&e.message)||'')?'That code is invalid or expired — check the latest email or resend':'Could not verify: '+((e&&e.message)||e));}
+  };
+  $('#otpVerify').onclick=verify;
+  $('#otpBack').onclick=()=>openSignInSheet(addr);
+  $('#otpCode').addEventListener('keydown',e=>{if(e.key==='Enter')verify();});
+  $('#otpCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)verify();});
+  $('#otpResend').onclick=async()=>{
+    const btn=$('#otpResend');btn.disabled=true;btn.textContent='Sending…';sheetErr('');
+    try{
+      const {error}=await sb.auth.signInWithOtp({email:addr,options:{shouldCreateUser:true}});
+      if(error)throw error;
+      btn.textContent='Code resent ✓';setTimeout(()=>{btn.disabled=false;btn.textContent='Resend code';},30000);
+    }catch(e){btn.disabled=false;btn.textContent='Resend code';sheetErr('Could not resend: '+((e&&e.message)||e));}
+  };
+}
+$('#authBtn').addEventListener('click',()=>openSignInSheet());
 $('#signOutBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut();sbUser=null;groups=[];savedByGroup=new Map();votesByGroup=new Map();syncAuthUI();toast('Signed out');});
 $('#saveDisplay').addEventListener('click',async()=>{
   const n=$('#displayName').value.trim();if(!n){toast('Enter a name');return;}
